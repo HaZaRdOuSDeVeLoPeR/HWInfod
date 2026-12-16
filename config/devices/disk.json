@@ -1,0 +1,751 @@
+{
+  "schema_version": 2,
+  "device": "disk",
+  "sources": {
+    "nvme_sysfs": {
+      "enabled": true,
+      "reader": "nvme_sysfs",
+      "mode": "single",
+      "locator": {},
+      "settings": {},
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 60,
+          "fields": [
+            {
+              "id": "*.model",
+              "datatype": "text",
+              "pointer": {
+                "path": "model"
+              }
+            },
+            {
+              "id": "*.serial",
+              "datatype": "text",
+              "pointer": {
+                "path": "serial"
+              }
+            },
+            {
+              "id": "*.firmware_revision",
+              "datatype": "text",
+              "pointer": {
+                "path": "firmware_rev"
+              }
+            },
+            {
+              "id": "*.state",
+              "datatype": "text",
+              "pointer": {
+                "path": "state"
+              }
+            },
+            {
+              "id": "*.transport",
+              "datatype": "text",
+              "pointer": {
+                "path": "transport"
+              }
+            },
+            {
+              "id": "*.pci_address",
+              "datatype": "text",
+              "pointer": {
+                "path": "address"
+              }
+            },
+            {
+              "id": "*.present",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "@present"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "block_sysfs": {
+      "enabled": true,
+      "reader": "block_sysfs",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {},
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 80,
+          "fields": [
+            {
+              "id": "*.namespace_id",
+              "datatype": "integer",
+              "pointer": {
+                "path": "@namespace_id",
+                "transform": "identity",
+                "scope": "namespace"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "*.capacity_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "size",
+                "transform": "sectors_512_to_bytes",
+                "scope": "namespace"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.capacity_gib",
+              "datatype": "number",
+              "pointer": {
+                "path": "size",
+                "transform": "sectors_512_to_gib",
+                "scope": "namespace"
+              },
+              "unit": "GiB"
+            },
+            {
+              "id": "*.logical_block_size_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "queue/logical_block_size",
+                "transform": "identity",
+                "scope": "namespace"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.physical_block_size_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "queue/physical_block_size",
+                "transform": "identity",
+                "scope": "namespace"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.minimum_io_size_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "queue/minimum_io_size",
+                "transform": "identity",
+                "scope": "namespace"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.optimal_io_size_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "queue/optimal_io_size",
+                "transform": "identity",
+                "scope": "namespace"
+              },
+              "unit": "B"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 4000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 30,
+          "fields": [
+            {
+              "id": "*.reads_completed",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "reads_completed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.writes_completed",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "writes_completed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.read_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "sectors_512_to_bytes",
+                "scope": "io",
+                "stat_field": "sectors_read"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.write_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "sectors_512_to_bytes",
+                "scope": "io",
+                "stat_field": "sectors_written"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.reads_since_boot_gib",
+              "datatype": "number",
+              "pointer": {
+                "path": "stat",
+                "transform": "sectors_512_to_gib",
+                "scope": "io",
+                "stat_field": "sectors_read"
+              },
+              "unit": "GiB"
+            },
+            {
+              "id": "*.writes_since_boot_gib",
+              "datatype": "number",
+              "pointer": {
+                "path": "stat",
+                "transform": "sectors_512_to_gib",
+                "scope": "io",
+                "stat_field": "sectors_written"
+              },
+              "unit": "GiB"
+            },
+            {
+              "id": "*.discards_completed",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "discards_completed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.sectors_discarded",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "sectors_discarded"
+              },
+              "unit": "sectors"
+            },
+            {
+              "id": "*.discard_time_ms",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "discard_time_ms"
+              },
+              "unit": "ms"
+            },
+            {
+              "id": "*.flushes_completed",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "flushes_completed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.flush_time_ms",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "flush_time_ms"
+              },
+              "unit": "ms"
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 2000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 10,
+          "fields": [
+            {
+              "id": "*.read_time_ms",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "read_time_ms"
+              },
+              "unit": "ms"
+            },
+            {
+              "id": "*.write_time_ms",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "write_time_ms"
+              },
+              "unit": "ms"
+            },
+            {
+              "id": "*.ios_in_progress",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "ios_in_progress"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.io_time_ms",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "io_time_ms"
+              },
+              "unit": "ms"
+            },
+            {
+              "id": "*.weighted_io_time_ms",
+              "datatype": "integer",
+              "pointer": {
+                "path": "stat",
+                "transform": "identity",
+                "scope": "io",
+                "stat_field": "weighted_io_time_ms"
+              },
+              "unit": "ms"
+            },
+            {
+              "id": "*.read_bytes_per_second",
+              "datatype": "number",
+              "pointer": {
+                "path": "stat",
+                "transform": "delta_sectors_512_to_bytes_per_second",
+                "scope": "io",
+                "stat_field": "sectors_read"
+              },
+              "unit": "B/s"
+            },
+            {
+              "id": "*.write_bytes_per_second",
+              "datatype": "number",
+              "pointer": {
+                "path": "stat",
+                "transform": "delta_sectors_512_to_bytes_per_second",
+                "scope": "io",
+                "stat_field": "sectors_written"
+              },
+              "unit": "B/s"
+            },
+            {
+              "id": "*.io_utilization_percent",
+              "datatype": "number",
+              "pointer": {
+                "path": "stat",
+                "transform": "delta_io_time_to_percent",
+                "scope": "io",
+                "stat_field": "io_time_ms"
+              },
+              "unit": "%"
+            }
+          ]
+        }
+      }
+    },
+    "hwmon_sysfs": {
+      "enabled": true,
+      "reader": "nvme_hwmon_sysfs",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {},
+      "tiers": {
+        "static": {
+          "enabled": false,
+          "interval_ms": 3600000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 80,
+          "fields": []
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 4000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 20,
+          "fields": [
+            {
+              "id": "*.composite_temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "chip_name": "nvme",
+                "label": "Composite",
+                "input": "temp1_input",
+                "scale": 0.001
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "*.sensor_1_temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "chip_name": "nvme",
+                "label": "Sensor 1",
+                "input": "temp2_input",
+                "scale": 0.001
+              },
+              "unit": "°C"
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 10,
+          "fields": []
+        }
+      }
+    },
+    "nvme_admin": {
+      "enabled": true,
+      "reader": "nvme_admin",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "request": {
+          "ioctl_request": 3225964097,
+          "command_size": 72,
+          "data_length": 512,
+          "opcode": 2,
+          "flags": 0,
+          "reserved": 0,
+          "namespace_id": 4294967295,
+          "cdw2": 0,
+          "cdw3": 0,
+          "metadata_pointer": 0,
+          "metadata_length": 0,
+          "cdw10_offset": 40,
+          "result_offset": 68,
+          "log_page_id": 2,
+          "byte_order": "little",
+          "encodings": {
+            "uint8": 1,
+            "uint16_le": 2,
+            "uint128_le": 16
+          },
+          "transforms": {
+            "kelvin_to_celsius": {
+              "type": "kelvin_to_celsius",
+              "offset": 273.15,
+              "null_value": 0,
+              "valid_range": [
+                -273.15,
+                300
+              ],
+              "precision": 2
+            },
+            "data_units_bytes": {
+              "type": "nvme_data_units",
+              "bytes_per_unit": 512000,
+              "divisor": 1
+            },
+            "data_units_gib": {
+              "type": "nvme_data_units",
+              "bytes_per_unit": 512000,
+              "divisor": 1073741824,
+              "precision": 6
+            },
+            "data_units_tib": {
+              "type": "nvme_data_units",
+              "bytes_per_unit": 512000,
+              "divisor": 1099511627776,
+              "precision": 6
+            }
+          }
+        }
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 600000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 40,
+          "fields": [
+            {
+              "id": "*.smart.critical_warning",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 0,
+                "encoding": "uint8",
+                "transform": "identity"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "*.smart.temperature_kelvin",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 1,
+                "encoding": "uint16_le",
+                "transform": "identity"
+              },
+              "unit": "K"
+            },
+            {
+              "id": "*.smart.available_spare_percent",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 3,
+                "encoding": "uint8",
+                "transform": "identity"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.smart.available_spare_threshold_percent",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 4,
+                "encoding": "uint8",
+                "transform": "identity"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.smart.percentage_used",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 5,
+                "encoding": "uint8",
+                "transform": "identity"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.smart.host_read_commands",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 64,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.host_write_commands",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 80,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.power_cycles",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 112,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.power_on_hours",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 128,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "h"
+            },
+            {
+              "id": "*.smart.unsafe_shutdowns",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 144,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "offset": 1,
+                "encoding": "uint16_le",
+                "transform": "kelvin_to_celsius"
+              },
+              "unit": "°C"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 60000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 30,
+          "fields": [
+            {
+              "id": "*.smart.data_units_read",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 32,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.data_units_written",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 48,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.controller_busy_time_minutes",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 96,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "min"
+            },
+            {
+              "id": "*.smart.media_errors",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 160,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.error_log_entries",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 176,
+                "encoding": "uint128_le",
+                "transform": "identity"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "*.smart.data_read_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 32,
+                "encoding": "uint128_le",
+                "transform": "data_units_bytes"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.smart.data_read_gib",
+              "datatype": "number",
+              "pointer": {
+                "offset": 32,
+                "encoding": "uint128_le",
+                "transform": "data_units_gib"
+              },
+              "unit": "GiB"
+            },
+            {
+              "id": "*.smart.data_read_tib",
+              "datatype": "number",
+              "pointer": {
+                "offset": 32,
+                "encoding": "uint128_le",
+                "transform": "data_units_tib"
+              },
+              "unit": "TiB"
+            },
+            {
+              "id": "*.smart.data_written_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "offset": 48,
+                "encoding": "uint128_le",
+                "transform": "data_units_bytes"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "*.smart.data_written_gib",
+              "datatype": "number",
+              "pointer": {
+                "offset": 48,
+                "encoding": "uint128_le",
+                "transform": "data_units_gib"
+              },
+              "unit": "GiB"
+            },
+            {
+              "id": "*.smart.data_written_tib",
+              "datatype": "number",
+              "pointer": {
+                "offset": 48,
+                "encoding": "uint128_le",
+                "transform": "data_units_tib"
+              },
+              "unit": "TiB"
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 5000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 15,
+          "fields": []
+        }
+      }
+    }
+  }
+}

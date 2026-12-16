@@ -1,0 +1,1922 @@
+{
+  "schema_version": 2,
+  "device": "system",
+  "sources": {
+    "inventory": {
+      "enabled": true,
+      "reader": "system_inventory",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "sys_root": "/sys",
+        "proc_root": "/proc",
+        "os_release_path": "/etc/os-release",
+        "os_release_fallback_path": "/etc/lsb-release",
+        "hostname_path": "/proc/sys/kernel/hostname",
+        "hostname_fallback_path": "/etc/hostname",
+        "efivars_root": "/sys/firmware/efi/efivars",
+        "pacman_local_db": "/var/lib/pacman/local",
+        "pacman_lock": "/var/lib/pacman/db.lck",
+        "run_root": "/run",
+        "root": "/"
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 20000,
+          "execution": "thread",
+          "priority": 80,
+          "fields": [
+            {
+              "id": "vendor",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "vendor"
+              }
+            },
+            {
+              "id": "model",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "model"
+              }
+            },
+            {
+              "id": "version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "version"
+              }
+            },
+            {
+              "id": "board_vendor",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "board_vendor"
+              }
+            },
+            {
+              "id": "board_model",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "board_model"
+              }
+            },
+            {
+              "id": "board_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "board_version"
+              }
+            },
+            {
+              "id": "bios_vendor",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "bios_vendor"
+              }
+            },
+            {
+              "id": "bios_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "bios_version"
+              }
+            },
+            {
+              "id": "bios_date",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "bios_date"
+              }
+            },
+            {
+              "id": "bios_release",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "bios_release"
+              }
+            },
+            {
+              "id": "smbios_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "dmi",
+                "key": "smbios_version"
+              }
+            },
+            {
+              "id": "os_name",
+              "datatype": "text",
+              "pointer": {
+                "provider": "os_release",
+                "key": "NAME"
+              }
+            },
+            {
+              "id": "os_id",
+              "datatype": "text",
+              "pointer": {
+                "provider": "os_release",
+                "key": "ID"
+              }
+            },
+            {
+              "id": "os_id_like",
+              "datatype": "text",
+              "pointer": {
+                "provider": "os_release",
+                "key": "ID_LIKE"
+              }
+            },
+            {
+              "id": "os_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "os_release",
+                "key": "VERSION_ID"
+              }
+            },
+            {
+              "id": "os_pretty_name",
+              "datatype": "text",
+              "pointer": {
+                "provider": "os_release",
+                "key": "PRETTY_NAME"
+              }
+            },
+            {
+              "id": "os_build_id",
+              "datatype": "text",
+              "pointer": {
+                "provider": "os_release",
+                "key": "BUILD_ID"
+              }
+            },
+            {
+              "id": "hostname",
+              "datatype": "text",
+              "pointer": {
+                "provider": "hostname",
+                "key": "hostname"
+              }
+            },
+            {
+              "id": "kernel_name",
+              "datatype": "text",
+              "pointer": {
+                "provider": "uname",
+                "key": "kernel_name"
+              }
+            },
+            {
+              "id": "kernel_release",
+              "datatype": "text",
+              "pointer": {
+                "provider": "uname",
+                "key": "kernel_release"
+              }
+            },
+            {
+              "id": "kernel_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "uname",
+                "key": "kernel_version"
+              }
+            },
+            {
+              "id": "kernel_arch",
+              "datatype": "text",
+              "pointer": {
+                "provider": "uname",
+                "key": "kernel_arch"
+              }
+            },
+            {
+              "id": "boot.firmware_type",
+              "datatype": "text",
+              "pointer": {
+                "provider": "boot",
+                "key": "firmware_type"
+              }
+            },
+            {
+              "id": "boot.bootloader",
+              "datatype": "text",
+              "pointer": {
+                "provider": "boot",
+                "key": "bootloader"
+              }
+            },
+            {
+              "id": "boot.kernel_image",
+              "datatype": "text",
+              "pointer": {
+                "provider": "boot",
+                "key": "kernel_image"
+              }
+            },
+            {
+              "id": "packages.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "packages",
+                "key": "total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "packages.explicit",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "packages",
+                "key": "explicit"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "packages.dependencies",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "packages",
+                "key": "dependencies"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "packages.foreign",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "packages",
+                "key": "foreign"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "packages.orphans",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "packages",
+                "key": "orphans"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "pacman.version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "packages",
+                "key": "pacman_version"
+              }
+            },
+            {
+              "id": "systemd.version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "packages",
+                "key": "systemd_version"
+              }
+            },
+            {
+              "id": "glibc.version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "packages",
+                "key": "glibc_version"
+              }
+            },
+            {
+              "id": "security.uefi_available",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "uefi_available"
+              }
+            },
+            {
+              "id": "security.secure_boot",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "secure_boot"
+              }
+            },
+            {
+              "id": "security.kernel_lockdown",
+              "datatype": "text",
+              "pointer": {
+                "provider": "security",
+                "key": "kernel_lockdown"
+              }
+            },
+            {
+              "id": "security.tpm_available",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "tpm_available"
+              }
+            },
+            {
+              "id": "security.tpm_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "security",
+                "key": "tpm_version"
+              }
+            },
+            {
+              "id": "security.tpm_manufacturer",
+              "datatype": "text",
+              "pointer": {
+                "provider": "security",
+                "key": "tpm_manufacturer"
+              }
+            },
+            {
+              "id": "security.iommu_available",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "iommu_available"
+              }
+            },
+            {
+              "id": "security.iommu_enabled",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "iommu_enabled"
+              }
+            },
+            {
+              "id": "security.virtualization_supported",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "virtualization_supported"
+              }
+            },
+            {
+              "id": "virtualization.detected",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "security",
+                "key": "virtualization_detected"
+              }
+            },
+            {
+              "id": "virtualization.role",
+              "datatype": "text",
+              "pointer": {
+                "provider": "security",
+                "key": "virtualization_role"
+              }
+            },
+            {
+              "id": "virtualization.type",
+              "datatype": "text",
+              "pointer": {
+                "provider": "security",
+                "key": "virtualization_type"
+              }
+            },
+            {
+              "id": "virtualization.container",
+              "datatype": "text",
+              "pointer": {
+                "provider": "security",
+                "key": "virtualization_container"
+              }
+            },
+            {
+              "id": "display.*.connector",
+              "datatype": "text",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_connector"
+              }
+            },
+            {
+              "id": "display.*.manufacturer",
+              "datatype": "text",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_manufacturer"
+              }
+            },
+            {
+              "id": "display.*.model",
+              "datatype": "text",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_model"
+              }
+            },
+            {
+              "id": "display.*.physical_width_mm",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_physical_width_mm"
+              },
+              "unit": "mm"
+            },
+            {
+              "id": "display.*.physical_height_mm",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_physical_height_mm"
+              },
+              "unit": "mm"
+            },
+            {
+              "id": "display.*.preferred_width_px",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_preferred_width_px"
+              },
+              "unit": "px"
+            },
+            {
+              "id": "display.*.preferred_height_px",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_preferred_height_px"
+              },
+              "unit": "px"
+            },
+            {
+              "id": "display.*.supported_modes",
+              "datatype": "json",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_supported_modes"
+              }
+            },
+            {
+              "id": "display.*.hdr_capable",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "display_static",
+                "key": "*_hdr_capable"
+              }
+            },
+            {
+              "id": "boot.bootloader_version",
+              "datatype": "text",
+              "pointer": {
+                "provider": "boot",
+                "key": "bootloader_version"
+              }
+            },
+            {
+              "id": "boot.current_initramfs",
+              "datatype": "json",
+              "pointer": {
+                "provider": "boot",
+                "key": "current_initramfs"
+              }
+            },
+            {
+              "id": "boot.initramfs_compression",
+              "datatype": "json",
+              "pointer": {
+                "provider": "boot",
+                "key": "initramfs_compression"
+              }
+            }
+          ],
+          "settings": {
+            "commands": [
+              {
+                "id": "pacman_foreign",
+                "executable": "/usr/bin/pacman",
+                "args": [
+                  "-Qm"
+                ],
+                "timeout_ms": 1500
+              },
+              {
+                "id": "pacman_orphans",
+                "executable": "/usr/bin/pacman",
+                "args": [
+                  "-Qtdq"
+                ],
+                "timeout_ms": 1500
+              }
+            ]
+          }
+        },
+        "dynamic": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 50,
+          "fields": []
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 50,
+          "fields": []
+        }
+      }
+    },
+    "sensors": {
+      "enabled": true,
+      "reader": "hwmon_sysfs",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "sys_root": "/sys",
+        "hwmon_root": "/sys/class/hwmon"
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 3000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 55,
+          "fields": [
+            {
+              "id": "cpu_fan_rpm",
+              "datatype": "number",
+              "unit": "RPM",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "fan1_input",
+                "scale": 1.0,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "pump_fan_rpm",
+              "datatype": "number",
+              "unit": "RPM",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "fan2_input",
+                "scale": 1.0,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "system_fan_1_rpm",
+              "datatype": "number",
+              "unit": "RPM",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "fan3_input",
+                "scale": 1.0,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "m2_heatsink_fan_rpm",
+              "datatype": "number",
+              "unit": "RPM",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "fan4_input",
+                "scale": 1.0,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "system_temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "temp2_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "vrm_mos_temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "temp3_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "pch_chipset_temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "temp4_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "5v_voltage_v",
+              "datatype": "number",
+              "unit": "V",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in1_input",
+                "scale": 0.00505,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "12v_voltage_v",
+              "datatype": "number",
+              "unit": "V",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in0_input",
+                "scale": 0.012095,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "3_3v_vcc_voltage_v",
+              "datatype": "number",
+              "unit": "V",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in8_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "3_3v_standby_vsb_voltage_v",
+              "datatype": "number",
+              "unit": "V",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in9_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "analog_3_3v_avsb_voltage_v",
+              "datatype": "number",
+              "unit": "V",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in10_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "cmos_battery_vbat_voltage_v",
+              "datatype": "number",
+              "unit": "V",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in12_input",
+                "scale": 0.001,
+                "device_names": [
+                  "nct6683.2592"
+                ],
+                "round": 3
+              }
+            },
+            {
+              "id": "chipset_die_temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "prom21_xhci"
+                ],
+                "attribute": "temp1_input",
+                "scale": 0.001
+              }
+            },
+            {
+              "id": "ethernet_temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "r8169_0_c00:00"
+                ],
+                "attribute": "temp1_input",
+                "scale": 0.001
+              }
+            },
+            {
+              "id": "wifi_temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "attribute",
+                "chip_names": [
+                  "mt7921_phy0"
+                ],
+                "attribute": "temp1_input",
+                "scale": 0.001
+              }
+            }
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "enabled": true,
+      "reader": "system_inventory",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "sys_root": "/sys",
+        "proc_root": "/proc"
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 60000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 65,
+          "fields": [
+            {
+              "id": "scheduler.type",
+              "datatype": "text",
+              "pointer": {
+                "provider": "runtime",
+                "key": "scheduler_type"
+              }
+            },
+            {
+              "id": "scheduler.sched_ext.enabled",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "runtime",
+                "key": "sched_ext_enabled"
+              }
+            },
+            {
+              "id": "scheduler.sched_ext.ops",
+              "datatype": "text",
+              "pointer": {
+                "provider": "runtime",
+                "key": "sched_ext_ops"
+              }
+            },
+            {
+              "id": "scheduler.sched_ext.enable_seq",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "runtime",
+                "key": "sched_ext_enable_seq"
+              },
+              "unit": "count"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 5000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 40,
+          "fields": [
+            {
+              "id": "uptime_seconds",
+              "datatype": "number",
+              "pointer": {
+                "provider": "runtime",
+                "key": "uptime_seconds"
+              },
+              "unit": "s"
+            },
+            {
+              "id": "load.1m",
+              "datatype": "number",
+              "pointer": {
+                "provider": "runtime",
+                "key": "load_1m"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "load.5m",
+              "datatype": "number",
+              "pointer": {
+                "provider": "runtime",
+                "key": "load_5m"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "load.15m",
+              "datatype": "number",
+              "pointer": {
+                "provider": "runtime",
+                "key": "load_15m"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "tasks.running",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "runtime",
+                "key": "tasks_running"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "tasks.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "runtime",
+                "key": "tasks_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "tasks.blocked",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "runtime",
+                "key": "tasks_blocked"
+              },
+              "unit": "count"
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 20,
+          "fields": []
+        }
+      }
+    },
+    "health": {
+      "enabled": true,
+      "reader": "system_inventory",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "sys_root": "/sys",
+        "proc_root": "/proc",
+        "etc_root": "/etc",
+        "fstab_path": "/etc/fstab",
+        "swaps_path": "/proc/swaps",
+        "mountinfo_path": "/proc/self/mountinfo",
+        "ras_database": "/var/lib/rasdaemon/ras-mc_event.db"
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 600000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 50,
+          "fields": [
+            {
+              "id": "filesystems.available",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "available"
+              }
+            },
+            {
+              "id": "filesystems.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "filesystems.*.mountpoint",
+              "datatype": "text",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_mountpoint",
+                "instance_pattern": "^[0-9]+$"
+              }
+            },
+            {
+              "id": "filesystems.*.filesystem_type",
+              "datatype": "text",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_filesystem_type",
+                "instance_pattern": "^[0-9]+$"
+              }
+            },
+            {
+              "id": "filesystems.*.mounted_filesystem_type",
+              "datatype": "json",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_mounted_filesystem_type",
+                "instance_pattern": "^[0-9]+$"
+              }
+            },
+            {
+              "id": "filesystems.*.mounted",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_mounted",
+                "instance_pattern": "^[0-9]+$"
+              }
+            },
+            {
+              "id": "filesystems.*.capacity_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_capacity_bytes",
+                "instance_pattern": "^[0-9]+$"
+              },
+              "unit": "B"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 30000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 30,
+          "fields": [
+            {
+              "id": "health.systemd.available",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "systemd",
+                "key": "available"
+              }
+            },
+            {
+              "id": "health.systemd.state",
+              "datatype": "text",
+              "pointer": {
+                "provider": "systemd",
+                "key": "state"
+              }
+            },
+            {
+              "id": "health.systemd.degraded",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "systemd",
+                "key": "degraded"
+              }
+            },
+            {
+              "id": "health.systemd.units.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "units_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.units.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "units_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.units.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "units_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.units.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "units_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.services.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "services_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.services.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "services_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.services.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "services_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.services.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "services_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.services.failed_names",
+              "datatype": "json",
+              "pointer": {
+                "provider": "systemd",
+                "key": "services_failed_names"
+              }
+            },
+            {
+              "id": "health.systemd.units.failed_non_service",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "units_failed_non_service"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.automount.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_automount_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.automount.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_automount_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.automount.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_automount_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.automount.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_automount_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.device.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_device_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.device.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_device_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.device.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_device_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.device.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_device_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.mount.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_mount_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.mount.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_mount_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.mount.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_mount_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.mount.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_mount_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.path.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_path_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.path.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_path_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.path.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_path_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.path.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_path_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.scope.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_scope_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.scope.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_scope_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.scope.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_scope_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.scope.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_scope_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.slice.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_slice_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.slice.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_slice_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.slice.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_slice_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.slice.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_slice_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.socket.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_socket_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.socket.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_socket_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.socket.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_socket_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.socket.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_socket_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.swap.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_swap_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.swap.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_swap_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.swap.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_swap_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.swap.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_swap_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.target.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_target_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.target.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_target_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.target.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_target_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.target.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_target_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.timer.total",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_timer_total"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.timer.active",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_timer_active"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.timer.inactive",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_timer_inactive"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.systemd.by_type.timer.failed",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "systemd",
+                "key": "by_type_timer_failed"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "swap.configured_entries",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "swap_configured_entries"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "swap.active_entries",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "swap_active_entries"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "swap.configuration_present",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "swap_configuration_present"
+              }
+            },
+            {
+              "id": "health.rasdaemon.state",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "rasdaemon_state"
+              }
+            },
+            {
+              "id": "health.ras.database_available",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_database_available"
+              }
+            },
+            {
+              "id": "health.ras.mc_event.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_mc_event_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.ras.aer_event.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_aer_event_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.ras.mce_record.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_mce_record_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.ras.memory_failure_event.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_memory_failure_event_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.ras.extlog_event.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_extlog_event_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.ras.non_standard_event.count",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_non_standard_event_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.pcie_aer.aer_dev_correctable",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "pcie_aer_dev_correctable"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.pcie_aer.aer_dev_nonfatal",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "pcie_aer_dev_nonfatal"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.pcie_aer.aer_dev_fatal",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "pcie_aer_dev_fatal"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "health.kernel.taint_mask",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "ras",
+                "key": "kernel_taint_mask"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "health.kernel.tainted",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "ras",
+                "key": "kernel_tainted"
+              }
+            },
+            {
+              "id": "filesystems.*.used_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_used_bytes",
+                "instance_pattern": "^[0-9]+$"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "filesystems.*.available_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_available_bytes",
+                "instance_pattern": "^[0-9]+$"
+              },
+              "unit": "B"
+            },
+            {
+              "id": "filesystems.*.use_percent",
+              "datatype": "number",
+              "pointer": {
+                "provider": "filesystem",
+                "key": "filesystem_*_use_percent",
+                "instance_pattern": "^[0-9]+$"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "health.ras.mc_event.latest_timestamp",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_mc_event_latest_timestamp"
+              }
+            },
+            {
+              "id": "health.ras.aer_event.latest_timestamp",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_aer_event_latest_timestamp"
+              }
+            },
+            {
+              "id": "health.ras.mce_record.latest_timestamp",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_mce_record_latest_timestamp"
+              }
+            },
+            {
+              "id": "health.ras.memory_failure_event.latest_timestamp",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_memory_failure_event_latest_timestamp"
+              }
+            },
+            {
+              "id": "health.ras.extlog_event.latest_timestamp",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_extlog_event_latest_timestamp"
+              }
+            },
+            {
+              "id": "health.ras.non_standard_event.latest_timestamp",
+              "datatype": "text",
+              "pointer": {
+                "provider": "ras",
+                "key": "ras_non_standard_event_latest_timestamp"
+              }
+            },
+            {
+              "id": "health.edac.ce_count",
+              "datatype": "integer",
+              "unit": "count",
+              "pointer": {
+                "provider": "ras",
+                "key": "edac_ce_count"
+              }
+            },
+            {
+              "id": "health.edac.ue_count",
+              "datatype": "integer",
+              "unit": "count",
+              "pointer": {
+                "provider": "ras",
+                "key": "edac_ue_count"
+              }
+            }
+          ],
+          "settings": {
+            "commands": [
+              {
+                "id": "systemd_state",
+                "executable": "/usr/bin/systemctl",
+                "args": [
+                  "show",
+                  "--property=SystemState",
+                  "--value"
+                ],
+                "timeout_ms": 1000
+              },
+              {
+                "id": "systemd_units",
+                "executable": "/usr/bin/systemctl",
+                "args": [
+                  "list-units",
+                  "--all",
+                  "--no-legend",
+                  "--no-pager",
+                  "--plain",
+                  "--full"
+                ],
+                "timeout_ms": 2500
+              },
+              {
+                "id": "rasdaemon_state",
+                "executable": "/usr/bin/systemctl",
+                "args": [
+                  "is-active",
+                  "rasdaemon.service"
+                ],
+                "timeout_ms": 750
+              }
+            ]
+          }
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 50,
+          "fields": []
+        }
+      }
+    },
+    "display": {
+      "enabled": true,
+      "reader": "system_inventory",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "drm_root": "/sys/class/drm",
+        "dri_root": "/dev/dri"
+      },
+      "tiers": {
+        "static": {
+          "enabled": false,
+          "interval_ms": 50000,
+          "timeout_ms": 8000,
+          "execution": "thread",
+          "priority": 80,
+          "fields": []
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 5000,
+          "timeout_ms": 3000,
+          "execution": "thread",
+          "priority": 60,
+          "fields": [
+            {
+              "id": "display.*.connected",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "*_connected"
+              }
+            },
+            {
+              "id": "display.*.active",
+              "datatype": "boolean",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "*_active"
+              }
+            },
+            {
+              "id": "display.*.width_px",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "*_width_px"
+              },
+              "unit": "px"
+            },
+            {
+              "id": "display.*.height_px",
+              "datatype": "integer",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "*_height_px"
+              },
+              "unit": "px"
+            },
+            {
+              "id": "display.*.refresh_rate_hz",
+              "datatype": "number",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "*_refresh_rate_hz"
+              },
+              "unit": "Hz"
+            },
+            {
+              "id": "display.connected_count",
+              "datatype": "integer",
+              "unit": "count",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "connected_count"
+              }
+            },
+            {
+              "id": "display.active_count",
+              "datatype": "integer",
+              "unit": "count",
+              "pointer": {
+                "provider": "display_dynamic",
+                "key": "active_count"
+              }
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "timeout_ms": 1000,
+          "execution": "thread",
+          "priority": 50,
+          "fields": []
+        }
+      }
+    }
+  }
+}

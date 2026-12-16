@@ -1,0 +1,141 @@
+{
+  "schema_version": 2,
+  "device": "graphics",
+  "sources": {
+    "inventory": {
+      "enabled": true,
+      "reader": "graphics_inventory",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "timeout_ms": 12000,
+        "gpu_index": 0,
+        "vaapi_device": "/dev/dri/renderD128",
+        "commands": [
+          {
+            "id": "vaapi",
+            "executable": "vainfo",
+            "args": [
+              "--display",
+              "drm",
+              "--device",
+              "/dev/dri/renderD128"
+            ],
+            "timeout_ms": 4000
+          },
+          {
+            "id": "ffmpeg_encoders",
+            "executable": "ffmpeg",
+            "args": [
+              "-hide_banner",
+              "-encoders"
+            ],
+            "timeout_ms": 4000
+          },
+          {
+            "id": "ffmpeg_decoders",
+            "executable": "ffmpeg",
+            "args": [
+              "-hide_banner",
+              "-decoders"
+            ],
+            "timeout_ms": 4000
+          }
+        ]
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 20000,
+          "execution": "process",
+          "priority": 80,
+          "fields": [
+            {
+              "id": "vulkan",
+              "datatype": "json",
+              "pointer": {
+                "operation": "probe",
+                "probe": "vulkan",
+                "timing_key": "vulkan",
+                "source": "vulkan"
+              }
+            },
+            {
+              "id": "opengl",
+              "datatype": "json",
+              "pointer": {
+                "operation": "probe",
+                "probe": "opengl",
+                "timing_key": "opengl",
+                "source": "egl+opengl"
+              }
+            },
+            {
+              "id": "opencl",
+              "datatype": "json",
+              "pointer": {
+                "operation": "probe",
+                "probe": "opencl",
+                "timing_key": "opencl",
+                "source": "opencl"
+              }
+            },
+            {
+              "id": "video.vaapi",
+              "datatype": "json",
+              "pointer": {
+                "operation": "probe",
+                "probe": "video_capabilities",
+                "select": "vaapi",
+                "timing_key": "video",
+                "source": "vainfo",
+                "timing_commands": [
+                  "vaapi",
+                  "ffmpeg_encoders",
+                  "ffmpeg_decoders"
+                ]
+              }
+            },
+            {
+              "id": "video.ffmpeg",
+              "datatype": "json",
+              "pointer": {
+                "operation": "probe",
+                "probe": "video_capabilities",
+                "select": "ffmpeg",
+                "timing_key": "video",
+                "source": "ffmpeg",
+                "timing_commands": [
+                  "vaapi",
+                  "ffmpeg_encoders",
+                  "ffmpeg_decoders"
+                ]
+              }
+            },
+            {
+              "id": "collection_timings_ms",
+              "datatype": "json",
+              "pointer": {
+                "operation": "timings",
+                "source": "collector",
+                "total_key": "total_ms",
+                "duration_suffix": "_ms"
+              }
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": false,
+          "interval_ms": 60000,
+          "fields": []
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "fields": []
+        }
+      }
+    }
+  }
+}

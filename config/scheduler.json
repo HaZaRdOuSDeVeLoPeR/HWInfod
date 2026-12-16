@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "enabled_devices": [
+    "cpu",
+    "gpu",
+    "disk",
+    "memory",
+    "graphics",
+    "development",
+    "system",
+    "network"
+  ],
+  "scheduler": {
+    "max_workers": 4,
+    "max_pending_tasks": 48,
+    "max_subprocesses": 1,
+    "default_execution": "thread",
+    "execution_overrides": {},
+    "cache_directory": "/run/HWInfod"
+  },
+  "diagnostics": {
+    "enabled": false
+  }
+}

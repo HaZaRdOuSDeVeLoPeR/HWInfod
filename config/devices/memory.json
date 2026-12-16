@@ -1,0 +1,1712 @@
+{
+  "schema_version": 2,
+  "device": "memory",
+  "sources": {
+    "proc_memory": {
+      "enabled": true,
+      "reader": "linux_device_files",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "proc_root": "/proc"
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 50,
+          "fields": [
+            {
+              "id": "ram.total_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "MemTotal",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "swap.total_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "SwapTotal",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.commit_limit_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "CommitLimit",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 20000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 20,
+          "fields": [
+            {
+              "id": "ram.dirty_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Dirty",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.writeback_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Writeback",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.slab_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Slab",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.reclaimable_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "SReclaimable",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.anon_pages_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "AnonPages",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.mapped_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Mapped",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.shmem_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Shmem",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "vmstat.pgmajfault",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgmajfault",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pgpgin",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgpgin",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pgpgout",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgpgout",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pswpin",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pswpin",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pswpout",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pswpout",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pgscan_kswapd",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgscan_kswapd",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pgscan_direct",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgscan_direct",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pgsteal_kswapd",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgsteal_kswapd",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.pgsteal_direct",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgsteal_direct",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.compact_stall",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "compact_stall",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "vmstat.oom_kill",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "oom_kill",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "pressure.some.avg60",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "some",
+                "key": "avg60",
+                "value_type": "float"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "pressure.some.avg300",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "some",
+                "key": "avg300",
+                "value_type": "float"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "pressure.some.total_us",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "some",
+                "key": "total",
+                "value_type": "integer"
+              },
+              "unit": "µs"
+            },
+            {
+              "id": "pressure.full.avg60",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "full",
+                "key": "avg60",
+                "value_type": "float"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "pressure.full.avg300",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "full",
+                "key": "avg300",
+                "value_type": "float"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "pressure.full.total_us",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "full",
+                "key": "total",
+                "value_type": "integer"
+              },
+              "unit": "µs"
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 5000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 20,
+          "fields": [
+            {
+              "id": "ram.free_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "MemFree",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.available_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "MemAvailable",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.buffers_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Buffers",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.cached_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Cached",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.active_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Active",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.inactive_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Inactive",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.committed_as_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "Committed_AS",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "ram.usage_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value_difference",
+                "left_key": "MemTotal",
+                "right_key": "MemAvailable",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "swap.free_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "SwapFree",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "swap.cached_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "meminfo",
+                "operation": "key_value",
+                "key": "SwapCached",
+                "value_type": "integer",
+                "value_index": 0,
+                "suffix_index": 1,
+                "suffix_multipliers": {
+                  "kB": 1024
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "vmstat.pgfault",
+              "datatype": "integer",
+              "pointer": {
+                "root": "proc",
+                "path": "vmstat",
+                "operation": "key_value",
+                "key": "pgfault",
+                "separator": " ",
+                "value_type": "integer",
+                "value_index": 0
+              },
+              "unit": "count"
+            },
+            {
+              "id": "pressure.full.avg10",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "full",
+                "key": "avg10",
+                "value_type": "float"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "pressure.some.avg10",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "pressure/memory",
+                "operation": "named_record",
+                "record": "some",
+                "key": "avg10",
+                "value_type": "float"
+              },
+              "unit": "%"
+            }
+          ]
+        }
+      }
+    },
+    "hwmon_memory": {
+      "enabled": true,
+      "reader": "hwmon_sysfs",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "sys_root": "/sys"
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 5000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 25,
+          "fields": [
+            {
+              "id": "dimm.*.temperature_c",
+              "datatype": "number",
+              "unit": "°C",
+              "pointer": {
+                "operation": "discover_attributes",
+                "chip_names": [
+                  "spd5118"
+                ],
+                "attribute_glob": "temp*_input",
+                "instance": "{device}",
+                "scale": 0.001,
+                "minimum": -20,
+                "maximum": 125
+              }
+            },
+            {
+              "id": "voltage.motherboard_dram_rail_v",
+              "datatype": "number",
+              "pointer": {
+                "chip_names": [
+                  "nct6687",
+                  "nct6683"
+                ],
+                "attribute": "in3_input",
+                "scale": 0.002,
+                "minimum": 0.5,
+                "maximum": 2.5
+              },
+              "unit": "V"
+            }
+          ]
+        }
+      }
+    },
+    "ryzen_pm_table": {
+      "enabled": true,
+      "reader": "ryzen_smu_pm_table",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "driver_root": "/sys/kernel/ryzen_smu_drv",
+        "version_file": "pm_table_version",
+        "size_file": "pm_table_size",
+        "table_file": "pm_table",
+        "expected_version": 5505284,
+        "expected_size": 1704
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 360000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 50,
+          "fields": [
+            {
+              "id": "controller.clocks.fclk_mhz",
+              "datatype": "number",
+              "pointer": {
+                "index": 70,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "controller.clocks.uclk_mhz",
+              "datatype": "number",
+              "pointer": {
+                "index": 74,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "controller.clocks.mclk_mhz",
+              "datatype": "number",
+              "pointer": {
+                "index": 78,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "controller.clocks.cldo_vddp_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 268,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "controller.clocks.pm_table_version",
+              "datatype": "integer",
+              "pointer": {
+                "member": "version"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "controller.clocks.pm_table_size_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "member": "size"
+              },
+              "unit": "B"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": false,
+          "interval_ms": 60000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 30,
+          "fields": []
+        },
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 2000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 15,
+          "fields": [
+            {
+              "id": "bandwidth.dram_read_gbps",
+              "datatype": "number",
+              "pointer": {
+                "index": 86,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "GB/s"
+            },
+            {
+              "id": "bandwidth.dram_write_gbps",
+              "datatype": "number",
+              "pointer": {
+                "index": 87,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "GB/s"
+            }
+          ]
+        }
+      }
+    },
+    "ryzen_umc": {
+      "enabled": true,
+      "reader": "ryzen_smu_umc",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "driver_root": "/sys/kernel/ryzen_smu_drv",
+        "smn_file": "smn",
+        "channels": "active"
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 3000,
+          "execution": "thread",
+          "priority": 45,
+          "fields": [
+            {
+              "id": "controller.*.mclk_mhz",
+              "datatype": "number",
+              "pointer": {
+                "member": "mclk_mhz",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "controller.*.data_rate_mts",
+              "datatype": "integer",
+              "pointer": {
+                "member": "data_rate_mts",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "MT/s"
+            },
+            {
+              "id": "controller.*.ecc_enabled",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "ecc_enabled",
+                "channel": "all",
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.cmd_2t",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "cmd_2t",
+                "channel": "all",
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.gear_down_mode",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "gear_down_mode",
+                "channel": "all",
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.power_down_enabled",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "power_down_enabled",
+                "channel": "all",
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.bank_group_swap",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "bank_group_swap",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.bank_group_swap_alt",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "bank_group_swap_alt",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.pstate_mapping_validated",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "pstate_mapping_validated",
+                "channel": "all",
+                "instance_prefix": "channel"
+              }
+            },
+            {
+              "id": "controller.*.active_pstate",
+              "datatype": "integer",
+              "pointer": {
+                "member": "active_pstate",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "controller.*.tcl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tcl",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tras",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tras",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trcd_rd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trcd_rd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trcd_wr",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trcd_wr",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trc",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trc",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trp",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trp",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trrds",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trrds",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trrdl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trrdl",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trtp",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trtp",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tfaw",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tfaw",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tcwl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tcwl",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twtrs",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twtrs",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twtrl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twtrl",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twr",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twr",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trefi",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trefi",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trdrdscl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trdrdscl",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trdrdsc",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trdrdsc",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trdrdsd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trdrdsd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trdrddd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trdrddd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twrwrscl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twrwrscl",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twrwrsc",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twrwrsc",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twrwrsd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twrwrsd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twrwrdd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twrwrdd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.twrrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "twrrd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trdwr",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trdwr",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tmrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tmrd",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tmod",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tmod",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tmrd_pda",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tmrd_pda",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tmod_pda",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tmod_pda",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tstagsb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tstagsb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tstag",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tstag",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.txp",
+              "datatype": "integer",
+              "pointer": {
+                "member": "txp",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tcacsh",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tcacsh",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tcpded",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tcpded",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tcke",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tcke",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.rddata_en",
+              "datatype": "integer",
+              "pointer": {
+                "member": "rddata_en",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tphywrl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tphywrl",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tphyrdl",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tphyrdl",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.tphywrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "tphywrd",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs0_trfc1",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs0_trfc1",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs0_trfc2",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs0_trfc2",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs0_trfcsb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs0_trfcsb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs0_trefsbrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs0_trefsbrd",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs1_trfc1",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs1_trfc1",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs1_trfc2",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs1_trfc2",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs1_trfcsb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs1_trfcsb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs1_trefsbrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs1_trefsbrd",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs2_trfc1",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs2_trfc1",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs2_trfc2",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs2_trfc2",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs2_trfcsb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs2_trfcsb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs2_trefsbrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs2_trefsbrd",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs3_trfc1",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs3_trfc1",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs3_trfc2",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs3_trfc2",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs3_trfcsb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs3_trfcsb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.cs3_trefsbrd",
+              "datatype": "integer",
+              "pointer": {
+                "member": "cs3_trefsbrd",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trfc1",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trfc1",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trfc2",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trfc2",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trfcsb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trfcsb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trc_pb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trc_pb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trp_pb",
+              "datatype": "integer",
+              "pointer": {
+                "member": "trp_pb",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "cycles"
+            },
+            {
+              "id": "controller.*.trfc1_ns",
+              "datatype": "number",
+              "pointer": {
+                "member": "trfc1_ns",
+                "channel": "all",
+                "optional": true,
+                "instance_prefix": "channel"
+              },
+              "unit": "ns"
+            },
+            {
+              "id": "controller.*.trefi_ns",
+              "datatype": "number",
+              "pointer": {
+                "member": "trefi_ns",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "ns"
+            },
+            {
+              "id": "controller.*.refresh_mode_code",
+              "datatype": "integer",
+              "pointer": {
+                "member": "refresh_mode_code",
+                "channel": "all",
+                "instance_prefix": "channel"
+              },
+              "unit": "1"
+            }
+          ]
+        }
+      }
+    },
+    "spd_eeprom": {
+      "enabled": true,
+      "reader": "ddr5_spd",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "i2c_devices_root": "/sys/bus/i2c/devices",
+        "eeprom_file": "eeprom",
+        "slots": [
+          "6-0050",
+          "6-0052"
+        ]
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 70,
+          "fields": [
+            {
+              "id": "dimm.*.dram_type",
+              "datatype": "text",
+              "pointer": {
+                "member": "dram_type",
+                "slot": "all"
+              }
+            },
+            {
+              "id": "dimm.*.module_type",
+              "datatype": "text",
+              "pointer": {
+                "member": "module_type",
+                "slot": "all"
+              }
+            },
+            {
+              "id": "dimm.*.manufacturer_code",
+              "datatype": "text",
+              "pointer": {
+                "member": "manufacturer_code",
+                "slot": "all"
+              }
+            },
+            {
+              "id": "dimm.*.part_number",
+              "datatype": "text",
+              "pointer": {
+                "member": "part_number",
+                "slot": "all"
+              }
+            },
+            {
+              "id": "dimm.*.info",
+              "datatype": "integer",
+              "pointer": {
+                "member": "info",
+                "slot": "all"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "dimm.*.ranks",
+              "datatype": "integer",
+              "pointer": {
+                "member": "ranks",
+                "slot": "all"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "dimm.*.crc_valid",
+              "datatype": "boolean",
+              "pointer": {
+                "member": "crc_valid",
+                "slot": "all"
+              }
+            },
+            {
+              "id": "dimm.*.capacity_gib",
+              "datatype": "integer",
+              "pointer": {
+                "member": "capacity_gib",
+                "slot": "all"
+              },
+              "unit": "GiB"
+            },
+            {
+              "id": "dimm.*.bank_groups",
+              "datatype": "integer",
+              "pointer": {
+                "member": "bank_groups",
+                "slot": "all"
+              },
+              "unit": "count"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

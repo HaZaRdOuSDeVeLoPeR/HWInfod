@@ -1,0 +1,602 @@
+{
+  "schema_version": 2,
+  "device": "development",
+  "sources": {
+    "inventory": {
+      "enabled": true,
+      "reader": "development_inventory",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "tools": [
+          {
+            "id": "clang",
+            "command_id": "clang"
+          },
+          {
+            "id": "clang++",
+            "command_id": "clangpp"
+          },
+          {
+            "id": "gcc",
+            "command_id": "gcc"
+          },
+          {
+            "id": "g++",
+            "command_id": "gpp"
+          },
+          {
+            "id": "rustc",
+            "command_id": "rustc"
+          },
+          {
+            "id": "cargo",
+            "command_id": "cargo"
+          },
+          {
+            "id": "go",
+            "command_id": "go"
+          },
+          {
+            "id": "zig",
+            "command_id": "zig"
+          },
+          {
+            "id": "swift",
+            "command_id": "swift"
+          },
+          {
+            "id": "python",
+            "command_id": "python"
+          },
+          {
+            "id": "python3",
+            "command_id": "python3"
+          },
+          {
+            "id": "pip",
+            "command_id": "pip"
+          },
+          {
+            "id": "pip3",
+            "command_id": "pip3"
+          },
+          {
+            "id": "uv",
+            "command_id": "uv"
+          },
+          {
+            "id": "poetry",
+            "command_id": "poetry"
+          },
+          {
+            "id": "conda",
+            "command_id": "conda"
+          },
+          {
+            "id": "java",
+            "command_id": "java"
+          },
+          {
+            "id": "javac",
+            "command_id": "javac"
+          },
+          {
+            "id": "maven",
+            "command_id": "maven"
+          },
+          {
+            "id": "gradle",
+            "command_id": "gradle"
+          },
+          {
+            "id": "node",
+            "command_id": "node"
+          },
+          {
+            "id": "npm",
+            "command_id": "npm"
+          },
+          {
+            "id": "pnpm",
+            "command_id": "pnpm"
+          },
+          {
+            "id": "yarn",
+            "command_id": "yarn"
+          },
+          {
+            "id": "bun",
+            "command_id": "bun"
+          },
+          {
+            "id": "deno",
+            "command_id": "deno"
+          },
+          {
+            "id": "ruby",
+            "command_id": "ruby"
+          },
+          {
+            "id": "perl",
+            "command_id": "perl"
+          },
+          {
+            "id": "php",
+            "command_id": "php"
+          },
+          {
+            "id": "composer",
+            "command_id": "composer"
+          },
+          {
+            "id": "dotnet",
+            "command_id": "dotnet"
+          },
+          {
+            "id": "R",
+            "command_id": "r_lang"
+          },
+          {
+            "id": "julia",
+            "command_id": "julia"
+          },
+          {
+            "id": "cmake",
+            "command_id": "cmake"
+          },
+          {
+            "id": "ninja",
+            "command_id": "ninja"
+          },
+          {
+            "id": "meson",
+            "command_id": "meson"
+          },
+          {
+            "id": "make",
+            "command_id": "make"
+          },
+          {
+            "id": "git",
+            "command_id": "git"
+          },
+          {
+            "id": "vscode",
+            "executable": "code",
+            "version_source": "pacman_local_db"
+          },
+          {
+            "id": "vscodium",
+            "command_id": "vscodium"
+          },
+          {
+            "id": "docker",
+            "command_id": "docker"
+          },
+          {
+            "id": "podman",
+            "command_id": "podman"
+          },
+          {
+            "id": "kubectl",
+            "command_id": "kubectl"
+          },
+          {
+            "id": "terraform",
+            "command_id": "terraform"
+          },
+          {
+            "id": "ansible",
+            "command_id": "ansible"
+          }
+        ],
+        "commands": [
+          {
+            "id": "clang",
+            "executable": "clang",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "clangpp",
+            "executable": "clang++",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "gcc",
+            "executable": "gcc",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "gpp",
+            "executable": "g++",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "rustc",
+            "executable": "rustc",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "cargo",
+            "executable": "cargo",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "go",
+            "executable": "go",
+            "args": [
+              "version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "zig",
+            "executable": "zig",
+            "args": [
+              "version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "swift",
+            "executable": "swift",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "python",
+            "executable": "python",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "python3",
+            "executable": "python3",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "pip",
+            "executable": "pip",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "pip3",
+            "executable": "pip3",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "uv",
+            "executable": "uv",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "poetry",
+            "executable": "poetry",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "conda",
+            "executable": "conda",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "java",
+            "executable": "java",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "javac",
+            "executable": "javac",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "maven",
+            "executable": "mvn",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "gradle",
+            "executable": "gradle",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "node",
+            "executable": "node",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "npm",
+            "executable": "npm",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "pnpm",
+            "executable": "pnpm",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "yarn",
+            "executable": "yarn",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "bun",
+            "executable": "bun",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "deno",
+            "executable": "deno",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "ruby",
+            "executable": "ruby",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "perl",
+            "executable": "perl",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "php",
+            "executable": "php",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "composer",
+            "executable": "composer",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "dotnet",
+            "executable": "dotnet",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "r_lang",
+            "executable": "R",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "julia",
+            "executable": "julia",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "cmake",
+            "executable": "cmake",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "ninja",
+            "executable": "ninja",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "meson",
+            "executable": "meson",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "make",
+            "executable": "make",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "git",
+            "executable": "git",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "vscodium",
+            "executable": "codium",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "docker",
+            "executable": "docker",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "podman",
+            "executable": "podman",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "kubectl",
+            "executable": "kubectl",
+            "args": [
+              "version",
+              "--client"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "terraform",
+            "executable": "terraform",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          },
+          {
+            "id": "ansible",
+            "executable": "ansible",
+            "args": [
+              "--version"
+            ],
+            "timeout_ms": 2000
+          }
+        ],
+        "pacman_local_db": "/var/lib/pacman/local"
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 60000,
+          "execution": "process",
+          "priority": 80,
+          "fields": [
+            {
+              "id": "*.available",
+              "datatype": "boolean",
+              "pointer": {
+                "property": "available"
+              }
+            },
+            {
+              "id": "*.version",
+              "datatype": "text",
+              "pointer": {
+                "property": "version"
+              }
+            },
+            {
+              "id": "*.path",
+              "datatype": "text",
+              "pointer": {
+                "property": "path"
+              }
+            },
+            {
+              "id": "*.error",
+              "datatype": "text",
+              "pointer": {
+                "property": "error"
+              }
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": false,
+          "interval_ms": 60000,
+          "fields": []
+        },
+        "realtime": {
+          "enabled": false,
+          "interval_ms": 1000,
+          "fields": []
+        }
+      }
+    }
+  }
+}

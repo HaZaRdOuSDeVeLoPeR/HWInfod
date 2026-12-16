@@ -1,0 +1,986 @@
+{
+  "schema_version": 2,
+  "device": "cpu",
+  "sources": {
+    "linux": {
+      "enabled": true,
+      "reader": "linux_device_files",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "proc_root": "/proc",
+        "sys_root": "/sys"
+      },
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 45,
+          "fields": [
+            {
+              "id": "vendor",
+              "datatype": "text",
+              "pointer": {
+                "root": "proc",
+                "path": "cpuinfo",
+                "operation": "key_value",
+                "key": "vendor_id",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "model",
+              "datatype": "text",
+              "pointer": {
+                "root": "proc",
+                "path": "cpuinfo",
+                "operation": "key_value",
+                "key": "model name",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "family",
+              "datatype": "text",
+              "pointer": {
+                "root": "proc",
+                "path": "cpuinfo",
+                "operation": "key_value",
+                "key": "cpu family",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "model_id",
+              "datatype": "text",
+              "pointer": {
+                "root": "proc",
+                "path": "cpuinfo",
+                "operation": "key_value",
+                "key": "model",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "stepping",
+              "datatype": "text",
+              "pointer": {
+                "root": "proc",
+                "path": "cpuinfo",
+                "operation": "key_value",
+                "key": "stepping",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "microcode",
+              "datatype": "text",
+              "pointer": {
+                "root": "proc",
+                "path": "cpuinfo",
+                "operation": "key_value",
+                "key": "microcode",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "topology.online_cpus",
+              "datatype": "text",
+              "pointer": {
+                "root": "sys",
+                "path": "devices/system/cpu/online",
+                "operation": "read",
+                "value_type": "text"
+              }
+            },
+            {
+              "id": "topology.online_cpu_count",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "path": "devices/system/cpu/online",
+                "operation": "range_list_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "topology.logical_cpus",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "pattern": "devices/system/cpu/cpu[0-9]*",
+                "operation": "glob_count",
+                "entry_type": "directory"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "topology.physical_cores",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "pattern": "devices/system/cpu/cpu[0-9]*/topology/core_id",
+                "operation": "unique_count"
+              },
+              "unit": "count"
+            },
+            {
+              "id": "cache.l1_data_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "operation": "directory_attribute",
+                "pattern": "devices/system/cpu/cpu0/cache/index*",
+                "match": {
+                  "level": "1",
+                  "type": "Data"
+                },
+                "attribute": "size",
+                "value_type": "quantity",
+                "suffix_multipliers": {
+                  "K": 1024,
+                  "M": 1048576,
+                  "G": 1073741824
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "cache.l1_instruction_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "operation": "directory_attribute",
+                "pattern": "devices/system/cpu/cpu0/cache/index*",
+                "match": {
+                  "level": "1",
+                  "type": "Instruction"
+                },
+                "attribute": "size",
+                "value_type": "quantity",
+                "suffix_multipliers": {
+                  "K": 1024,
+                  "M": 1048576,
+                  "G": 1073741824
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "cache.l2_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "operation": "directory_attribute",
+                "pattern": "devices/system/cpu/cpu0/cache/index*",
+                "match": {
+                  "level": "2",
+                  "type": "Unified"
+                },
+                "attribute": "size",
+                "value_type": "quantity",
+                "suffix_multipliers": {
+                  "K": 1024,
+                  "M": 1048576,
+                  "G": 1073741824
+                }
+              },
+              "unit": "B"
+            },
+            {
+              "id": "cache.l3_bytes",
+              "datatype": "integer",
+              "pointer": {
+                "root": "sys",
+                "operation": "directory_attribute",
+                "pattern": "devices/system/cpu/cpu0/cache/index*",
+                "match": {
+                  "level": "3",
+                  "type": "Unified"
+                },
+                "attribute": "size",
+                "value_type": "quantity",
+                "suffix_multipliers": {
+                  "K": 1024,
+                  "M": 1048576,
+                  "G": 1073741824
+                }
+              },
+              "unit": "B"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": false,
+          "interval_ms": 5000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 25,
+          "fields": []
+        },
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 1500,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 10,
+          "fields": [
+            {
+              "id": "*.frequency_current_mhz",
+              "datatype": "number",
+              "pointer": {
+                "root": "sys",
+                "operation": "glob",
+                "pattern": "devices/system/cpu/cpu*/cpufreq/scaling_cur_freq",
+                "value_type": "integer",
+                "instance_from": "relative_path",
+                "instance_regex": "cpu[0-9]+",
+                "instance_group": 0,
+                "scale": 0.001,
+                "round": 3
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "*.frequency_minimum_mhz",
+              "datatype": "number",
+              "pointer": {
+                "root": "sys",
+                "operation": "glob",
+                "pattern": "devices/system/cpu/cpu*/cpufreq/scaling_min_freq",
+                "value_type": "integer",
+                "instance_from": "relative_path",
+                "instance_regex": "cpu[0-9]+",
+                "instance_group": 0,
+                "scale": 0.001,
+                "round": 3
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "*.frequency_maximum_mhz",
+              "datatype": "number",
+              "pointer": {
+                "root": "sys",
+                "operation": "glob",
+                "pattern": "devices/system/cpu/cpu*/cpufreq/scaling_max_freq",
+                "value_type": "integer",
+                "instance_from": "relative_path",
+                "instance_regex": "cpu[0-9]+",
+                "instance_group": 0,
+                "scale": 0.001,
+                "round": 3
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "frequency_mhz",
+              "datatype": "number",
+              "pointer": {
+                "root": "sys",
+                "operation": "glob_aggregate",
+                "pattern": "devices/system/cpu/cpu*/cpufreq/scaling_cur_freq",
+                "value_type": "integer",
+                "aggregate": "mean",
+                "scale": 0.001,
+                "round": 3
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "frequency_min_mhz",
+              "datatype": "number",
+              "pointer": {
+                "root": "sys",
+                "operation": "glob_aggregate",
+                "pattern": "devices/system/cpu/cpu*/cpufreq/scaling_min_freq",
+                "value_type": "integer",
+                "aggregate": "min",
+                "scale": 0.001,
+                "round": 3
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "frequency_max_mhz",
+              "datatype": "number",
+              "pointer": {
+                "root": "sys",
+                "operation": "glob_aggregate",
+                "pattern": "devices/system/cpu/cpu*/cpufreq/scaling_max_freq",
+                "value_type": "integer",
+                "aggregate": "max",
+                "scale": 0.001,
+                "round": 3
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "cpu_total.usage_user_pct",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "stat",
+                "operation": "counter_ratio",
+                "record_regex": "cpu",
+                "numerator_indices": [
+                  0
+                ],
+                "denominator_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "subtract_indices": [
+                  8
+                ],
+                "state_key": "cpu.cpu_total.usage_user_pct"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "cpu_total.usage_system_pct",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "stat",
+                "operation": "counter_ratio",
+                "record_regex": "cpu",
+                "numerator_indices": [
+                  2
+                ],
+                "denominator_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "state_key": "cpu.cpu_total.usage_system_pct"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "cpu_total.usage_total_pct",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "stat",
+                "operation": "counter_ratio",
+                "record_regex": "cpu",
+                "numerator_indices": [
+                  3
+                ],
+                "denominator_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "complement": true,
+                "state_key": "cpu.cpu_total.usage_total_pct"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.usage_user_pct",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "stat",
+                "operation": "counter_ratio",
+                "record_regex": "cpu[0-9]+",
+                "numerator_indices": [
+                  0
+                ],
+                "denominator_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "subtract_indices": [
+                  8
+                ],
+                "instance_group": 0,
+                "state_key": "cpu.cpu*.usage_user_pct"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.usage_system_pct",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "stat",
+                "operation": "counter_ratio",
+                "record_regex": "cpu[0-9]+",
+                "numerator_indices": [
+                  2
+                ],
+                "denominator_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "instance_group": 0,
+                "state_key": "cpu.cpu*.usage_system_pct"
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.usage_total_pct",
+              "datatype": "number",
+              "pointer": {
+                "root": "proc",
+                "path": "stat",
+                "operation": "counter_ratio",
+                "record_regex": "cpu[0-9]+",
+                "numerator_indices": [
+                  3
+                ],
+                "denominator_indices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "complement": true,
+                "instance_group": 0,
+                "state_key": "cpu.cpu*.usage_total_pct"
+              },
+              "unit": "%"
+            }
+          ]
+        }
+      }
+    },
+    "hwmon": {
+      "enabled": true,
+      "reader": "hwmon_sysfs",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "sys_root": "/sys"
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 1500,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 20,
+          "fields": [
+            {
+              "id": "temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "chip_names": [
+                  "k10temp"
+                ],
+                "attribute": "temp1_input",
+                "expected_label": "Tctl",
+                "scale": 0.001,
+                "minimum": -20,
+                "maximum": 150
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "temperature.ccd1_c",
+              "datatype": "number",
+              "pointer": {
+                "chip_names": [
+                  "k10temp"
+                ],
+                "attribute": "temp3_input",
+                "expected_label": "Tccd1",
+                "scale": 0.001,
+                "minimum": -20,
+                "maximum": 150
+              },
+              "unit": "°C"
+            }
+          ]
+        }
+      }
+    },
+    "ryzen_pm_table": {
+      "enabled": true,
+      "reader": "ryzen_smu_pm_table",
+      "mode": "tiered",
+      "locator": {},
+      "settings": {
+        "driver_root": "/sys/kernel/ryzen_smu_drv",
+        "version_file": "pm_table_version",
+        "size_file": "pm_table_size",
+        "table_file": "pm_table",
+        "expected_version": 5505284,
+        "expected_size": 1704
+      },
+      "tiers": {
+        "static":{
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 3000,
+          "execution": "thread",
+          "priority": 40,
+          "fields": [
+            {
+              "id": "power.ppt_limit_w",
+              "datatype": "number",
+              "pointer": {
+                "index": 2,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "W"
+            },
+            {
+              "id": "current.tdc_limit_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 8,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "A"
+            },
+            {
+              "id": "current.edc_limit_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 61,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "A"
+            },
+            {
+              "id": "temperature.tjmax_c",
+              "datatype": "number",
+              "pointer": {
+                "index": 10,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "frequency.global_maximum_boost_mhz",
+              "datatype": "number",
+              "pointer": {
+                "index": 29,
+                "encoding": "float32_le",
+                "scale": 1000,
+                "precision": 2
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "*.maximum_boost_frequency_mhz",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1000,
+                "precision": 2,
+                "instance_indices": {
+                  "core0": 365,
+                  "core1": 366,
+                  "core2": 369,
+                  "core3": 370,
+                  "core4": 371,
+                  "core5": 372
+                }
+              },
+              "unit": "MHz"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": false,
+          "interval_ms": 2000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 25,
+          "fields": []
+        },
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 1500,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 15,
+          "fields": [
+            {
+              "id": "power.ppt_w",
+              "datatype": "number",
+              "pointer": {
+                "index": 3,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "W"
+            },
+            {
+              "id": "current.tdc_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 9,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "A"
+            },
+            {
+              "id": "temperature.iod_hotspot_c",
+              "datatype": "number",
+              "pointer": {
+                "index": 11,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "power.core_total_w",
+              "datatype": "number",
+              "pointer": {
+                "index": 20,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "W"
+            },
+            {
+              "id": "voltage.cpu_rail_vid_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 46,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "voltage.cpu_rail_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 47,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "current.cpu_rail_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 48,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "A"
+            },
+            {
+              "id": "temperature.cpu_vrm_c",
+              "datatype": "number",
+              "pointer": {
+                "index": 50,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "voltage.soc_vid_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 51,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "voltage.soc_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 52,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "current.soc_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 53,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "A"
+            },
+            {
+              "id": "power.soc_w",
+              "datatype": "number",
+              "pointer": {
+                "index": 54,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "W"
+            },
+            {
+              "id": "temperature.soc_vrm_c",
+              "datatype": "number",
+              "pointer": {
+                "index": 55,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "voltage.misc_vid_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 56,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "voltage.misc_v",
+              "datatype": "number",
+              "pointer": {
+                "index": 57,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4
+              },
+              "unit": "V"
+            },
+            {
+              "id": "current.misc_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 58,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "A"
+            },
+            {
+              "id": "power.misc_w",
+              "datatype": "number",
+              "pointer": {
+                "index": 59,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "W"
+            },
+            {
+              "id": "temperature.misc_vrm_c",
+              "datatype": "number",
+              "pointer": {
+                "index": 60,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "current.edc_a",
+              "datatype": "number",
+              "pointer": {
+                "index": 62,
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3
+              },
+              "unit": "A"
+            },
+            {
+              "id": "*.power_w",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 3,
+                "instance_indices": {
+                  "core0": 293,
+                  "core1": 294,
+                  "core2": 297,
+                  "core3": 298,
+                  "core4": 299,
+                  "core5": 300
+                }
+              },
+              "unit": "W"
+            },
+            {
+              "id": "*.voltage_v",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 4,
+                "instance_indices": {
+                  "core0": 301,
+                  "core1": 302,
+                  "core2": 305,
+                  "core3": 306,
+                  "core4": 307,
+                  "core5": 308
+                }
+              },
+              "unit": "V"
+            },
+            {
+              "id": "*.temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2,
+                "instance_indices": {
+                  "core0": 309,
+                  "core1": 310,
+                  "core2": 313,
+                  "core3": 314,
+                  "core4": 315,
+                  "core5": 316
+                }
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "*.frequency_mhz",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1000,
+                "precision": 2,
+                "instance_indices": {
+                  "core0": 317,
+                  "core1": 318,
+                  "core2": 321,
+                  "core3": 322,
+                  "core4": 323,
+                  "core5": 324
+                }
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "*.effective_frequency_mhz",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1000,
+                "precision": 2,
+                "instance_indices": {
+                  "core0": 325,
+                  "core1": 326,
+                  "core2": 329,
+                  "core3": 330,
+                  "core4": 331,
+                  "core5": 332
+                }
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "*.cc1_residency_pct",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2,
+                "instance_indices": {
+                  "core0": 341,
+                  "core1": 342,
+                  "core2": 345,
+                  "core3": 346,
+                  "core4": 347,
+                  "core5": 348
+                }
+              },
+              "unit": "%"
+            },
+            {
+              "id": "*.cc6_residency_pct",
+              "datatype": "number",
+              "pointer": {
+                "encoding": "float32_le",
+                "scale": 1,
+                "precision": 2,
+                "instance_indices": {
+                  "core0": 349,
+                  "core1": 350,
+                  "core2": 353,
+                  "core3": 354,
+                  "core4": 355,
+                  "core5": 356
+                }
+              },
+              "unit": "%"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

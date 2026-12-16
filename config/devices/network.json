@@ -1,0 +1,280 @@
+{
+  "schema_version": 2,
+  "device": "network",
+  "sources": {
+    "interfaces": {
+      "enabled": true,
+      "reader": "network",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "commands": [
+          {
+            "id": "lspci",
+            "executable": "lspci",
+            "args": ["-Dnn"],
+            "timeout_ms": 2500
+          }
+        ]
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 600000,
+          "timeout_ms": 4000,
+          "execution": "thread",
+          "priority": 70,
+          "fields": [
+            {
+              "id": "interfaces",
+              "datatype": "json",
+              "pointer": {
+                "operation": "interfaces",
+                "attributes": {
+                  "type": {"kind": "type"},
+                  "ifindex": {"path": "ifindex", "value_type": "integer"},
+                  "operstate": {"path": "operstate"},
+                  "mac_address": {"path": "address"},
+                  "mtu": {"path": "mtu", "value_type": "integer"},
+                  "speed_mbps": {"path": "speed", "value_type": "integer", "minimum": 0},
+                  "duplex": {"path": "duplex"},
+                  "carrier": {"path": "carrier", "value_type": "integer"},
+                  "driver": {"kind": "driver"},
+                  "pci_address": {"kind": "pci_address"},
+                  "pci_name": {"kind": "pci_name"},
+                  "vendor_id": {"path": "device/vendor"},
+                  "device_id": {"path": "device/device"}
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "traffic": {
+      "enabled": true,
+      "reader": "network",
+      "mode": "single",
+      "locator": {},
+      "settings": {},
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 1500,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 40,
+          "fields": [
+            {
+              "id": "interface_counters",
+              "datatype": "json",
+              "pointer": {
+                "operation": "counters",
+                "counters": [
+                  "rx_bytes", "rx_packets", "rx_errors", "rx_dropped",
+                  "tx_bytes", "tx_packets", "tx_errors", "tx_dropped"
+                ],
+                "rate_fields": {
+                  "rx_bytes_per_sec": "rx_bytes",
+                  "tx_bytes_per_sec": "tx_bytes"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "addressing": {
+      "enabled": true,
+      "reader": "network",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "commands": [
+          {
+            "id": "ip_address", 
+            "executable": "ip", 
+            "args": ["-j", "address", "show"], 
+            "timeout_ms": 1500
+          },
+          {
+            "id": "ip_default4", 
+            "executable": "ip", 
+            "args": ["-j", "route", "show", "default"], 
+            "timeout_ms": 1500
+          },
+          {
+            "id": "ip_default6", 
+            "executable": "ip", 
+            "args": ["-j", "-6", "route", "show", "default"], 
+            "timeout_ms": 1500
+          }
+        ]
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 30000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 65,
+          "fields": [
+            {"id": "addressing", "datatype": "json", "pointer": {
+                "operation": "addressing",
+                "resolv_conf": "/etc/resolv.conf",
+                "interface_keys": {"name": "name", "state": "state", "addresses": "addresses"},
+                "output_keys": {
+                  "interfaces": "interfaces",
+                  "default_ipv4_routes": "default_ipv4_routes",
+                  "default_ipv6_routes": "default_ipv6_routes",
+                  "dns_servers": "dns_servers"
+                }
+              }}
+          ]
+        }
+      }
+    },
+    "wireless": {
+      "enabled": true,
+      "reader": "network",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "commands": [
+          {"id": "iw_devices", "executable": "iw", "args": ["dev"], "timeout_ms": 1500},
+          {
+            "id": "iw_link",
+            "executable": "iw",
+            "args": ["dev", "{instance}", "link"],
+            "timeout_ms": 1500,
+            "for_each": {"root": "sys", "pattern": "class/net/*/wireless", "instance_from": "parent_name"}
+          },
+          {
+            "id": "iw_info",
+            "executable": "iw",
+            "args": ["dev", "{instance}", "info"],
+            "timeout_ms": 1500,
+            "for_each": {"root": "sys", "pattern": "class/net/*/wireless", "instance_from": "parent_name"}
+          },
+          {
+            "id": "iw_station_dump",
+            "executable": "iw",
+            "args": ["dev", "{instance}", "station", "dump"],
+            "timeout_ms": 1500,
+            "for_each": {"root": "sys", "pattern": "class/net/*/wireless", "instance_from": "parent_name"}
+          }
+        ]
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 10000,
+          "timeout_ms": 8000,
+          "execution": "thread",
+          "priority": 65,
+          "fields": [
+            {
+              "id": "wifi", 
+              "datatype": "json", 
+              "pointer": {
+                "operation": "wireless",
+                "output_keys": {
+                  "interface": "interface", "type": "type", "mode": "mode", 
+                  "connected": "connected", "active": "active",
+                  "ssid": "ssid", "bssid": "bssid", "frequency_mhz": "frequency_mhz",
+                  "channel": "channel", "channel_width_mhz": "channel_width_mhz",
+                  "tx_power_dbm": "tx_power_dbm", "signal_dbm": "signal_dbm",
+                  "tx_bitrate_mbps": "tx_bitrate_mbps", "connected_clients": "connected_clients",
+                  "stations": "stations"
+                },
+                "station_keys": {
+                  "mac_address": "mac_address", "inactive_time_ms": "inactive_time_ms",
+                  "rx_bytes": "rx_bytes", "rx_packets": "rx_packets",
+                  "tx_bytes": "tx_bytes", "tx_packets": "tx_packets",
+                  "signal_dbm": "signal_dbm", "signal_avg_dbm": "signal_avg_dbm",
+                  "tx_bitrate_mbps": "tx_bitrate_mbps", "rx_bitrate_mbps": "rx_bitrate_mbps"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "public_ip": {
+      "enabled": true,
+      "reader": "network",
+      "mode": "single",
+      "locator": {},
+      "settings": {
+        "commands": [
+          {
+            "id": "public_ipv4", 
+            "executable": "curl", 
+            "args": ["-4", "-fsS", "--max-time", "3", "https://api.ipify.org"], 
+            "timeout_ms": 3500
+          },
+          {
+            "id": "public_ipv6", 
+            "executable": "curl", 
+            "args": ["-6", "-fsS", "--max-time", "3", "https://api6.ipify.org"], 
+            "timeout_ms": 3500
+          }
+        ]
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 600000,
+          "timeout_ms": 8000,
+          "execution": "thread",
+          "priority": 75,
+          "fields": [
+            {
+              "id": "public_ipv4", 
+              "datatype": "text", 
+              "pointer": {"operation": "public_ip", "command": "public_ipv4", "version": 4}
+            },
+            {
+              "id": "public_ipv6", 
+              "datatype": "text", 
+              "pointer": {"operation": "public_ip", "command": "public_ipv6", "version": 6}
+            }
+          ]
+        }
+      }
+    },
+    "protocols": {
+      "enabled": true,
+      "reader": "network",
+      "mode": "single",
+      "locator": {},
+      "settings": {},
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 10000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 55,
+          "fields": [
+            {
+              "id": "tcp_established", 
+              "datatype": "integer", 
+              "unit": "count", "pointer": {"operation": "protocol_counter", "path": "net/snmp", "protocol": "Tcp", "key": "CurrEstab"}
+            },
+            {
+              "id": "tcp_retrans_segments", 
+              "datatype": "integer", 
+              "unit": "count", "pointer": {"operation": "protocol_counter", "path": "net/snmp", "protocol": "Tcp", "key": "RetransSegs"}
+            },
+            {
+              "id": "tcp_retrans_segments_per_sec", 
+              "datatype": "number", 
+              "unit": "count/s", "pointer": {"operation": "protocol_counter", "path": "net/snmp", "protocol": "Tcp", "key": "RetransSegs", "rate": true}
+            }
+          ]
+        }
+      }
+    }
+  }
+}

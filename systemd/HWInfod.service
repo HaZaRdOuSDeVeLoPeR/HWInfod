@@ -1,0 +1,29 @@
+[Unit]
+Description=HWInfod Hardware Monitoring Service Daemon
+After=local-fs.target
+Wants=local-fs.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+RuntimeDirectory=HWInfod
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 /usr/lib/HWInfod/HWInfod.py --config-dir /etc/HWInfod
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=30
+KillMode=mixed
+UMask=0022
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/run/HWInfod
+ReadOnlyPaths=/sys /proc
+# The SMN sysfs mailbox accepts a 4-byte address request; keep all other sysfs paths read-only.
+ReadWritePaths=-/sys/kernel/ryzen_smu_drv/smn
+
+[Install]
+WantedBy=multi-user.target

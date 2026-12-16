@@ -1,0 +1,885 @@
+{
+  "schema_version": 2,
+  "device": "gpu",
+  "sources": {
+    "nvml": {
+      "enabled": true,
+      "reader": "nvml",
+      "mode": "tiered",
+      "locator": {
+        "gpu_index": 0,
+        "nvapi_index": 0,
+        "pci_bus_id": "0000:01:00.0"
+      },
+      "settings": {},
+      "tiers": {
+        "static": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 5000,
+          "execution": "thread",
+          "priority": 80,
+          "fields": [
+            {
+              "id": "name",
+              "datatype": "text",
+              "pointer": {
+                "operation": {
+                  "kind": "cached",
+                  "member": "name"
+                }
+              }
+            },
+            {
+              "id": "uuid",
+              "datatype": "text",
+              "pointer": {
+                "operation": {
+                  "kind": "cached",
+                  "member": "uuid"
+                }
+              }
+            },
+            {
+              "id": "pci_bus_id",
+              "datatype": "text",
+              "pointer": {
+                "operation": {
+                  "kind": "cached",
+                  "member": "pci_bus_id"
+                }
+              }
+            },
+            {
+              "id": "driver_version",
+              "datatype": "text",
+              "pointer": {
+                "operation": {
+                  "kind": "system_call",
+                  "function": "nvmlSystemGetDriverVersion"
+                }
+              }
+            },
+            {
+              "id": "architecture",
+              "datatype": "text",
+              "pointer": {
+                "operation": {
+                  "kind": "architecture",
+                  "function": "nvmlDeviceGetArchitecture"
+                }
+              }
+            },
+            {
+              "id": "vbios_version",
+              "datatype": "text",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetVbiosVersion"
+                }
+              }
+            },
+            {
+              "id": "vram_total_mib",
+              "datatype": "number",
+              "pointer": {
+                "scale": 9.5367431640625e-07,
+                "operation": {
+                  "kind": "memory_info",
+                  "member": "total",
+                  "native_function": "nvmlDeviceGetMemoryInfo_v2",
+                  "fallback_function": "nvmlDeviceGetMemoryInfo"
+                }
+              },
+              "unit": "MiB"
+            },
+            {
+              "id": "power_limit_min_w",
+              "datatype": "number",
+              "pointer": {
+                "scale": 0.001,
+                "operation": {
+                  "kind": "power_limit_constraints",
+                  "index": 0,
+                  "function": "nvmlDeviceGetPowerManagementLimitConstraints"
+                }
+              },
+              "unit": "W"
+            },
+            {
+              "id": "power_limit_max_w",
+              "datatype": "number",
+              "pointer": {
+                "scale": 0.001,
+                "operation": {
+                  "kind": "power_limit_constraints",
+                  "index": 1,
+                  "function": "nvmlDeviceGetPowerManagementLimitConstraints"
+                }
+              },
+              "unit": "W"
+            },
+            {
+              "id": "power_limit_default_w",
+              "datatype": "number",
+              "pointer": {
+                "scale": 0.001,
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetPowerManagementDefaultLimit"
+                }
+              },
+              "unit": "W"
+            },
+            {
+              "id": "pcie.generation_max",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetMaxPcieLinkGeneration"
+                }
+              },
+              "unit": "1"
+            },
+            {
+              "id": "pcie.generation_gpu_max",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetGpuMaxPcieLinkGeneration"
+                }
+              },
+              "unit": "1"
+            },
+            {
+              "id": "pcie.width_max",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetMaxPcieLinkWidth"
+                }
+              },
+              "unit": "lanes"
+            },
+            {
+              "id": "energy_j",
+              "datatype": "number",
+              "pointer": {
+                "scale": 0.001,
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetTotalEnergyConsumption"
+                }
+              },
+              "unit": "J"
+            }
+          ]
+        },
+        "dynamic": {
+          "enabled": true,
+          "interval_ms": 5000,
+          "timeout_ms": 3000,
+          "execution": "thread",
+          "priority": 20,
+          "fields": [
+            {
+              "id": "power_limit_w",
+              "datatype": "number",
+              "pointer": {
+                "scale": 0.001,
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetEnforcedPowerLimit"
+                }
+              },
+              "unit": "W"
+            },
+            {
+              "id": "fan_speed_pct",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetFanSpeed"
+                }
+              },
+              "unit": "%"
+            },
+            {
+              "id": "fan_speed_rpm",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "fan_speed_rpm",
+                  "fan": 0,
+                  "function": "nvmlDeviceGetFanSpeedRPM"
+                }
+              },
+              "unit": "RPM"
+            },
+            {
+              "id": "pcie_rx_kb_s",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "pcie_throughput",
+                  "function": "nvmlDeviceGetPcieThroughput",
+                  "constant": "NVML_PCIE_UTIL_RX_BYTES"
+                }
+              },
+              "unit": "kB/s"
+            },
+            {
+              "id": "pcie_tx_kb_s",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "pcie_throughput",
+                  "function": "nvmlDeviceGetPcieThroughput",
+                  "constant": "NVML_PCIE_UTIL_TX_BYTES"
+                }
+              },
+              "unit": "kB/s"
+            },
+            {
+              "id": "pcie_generation_current",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetCurrPcieLinkGeneration"
+                }
+              },
+              "unit": "1"
+            },
+            {
+              "id": "pcie_width_current",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetCurrPcieLinkWidth"
+                }
+              },
+              "unit": "lanes"
+            }
+          ]
+        },
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 1500,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 10,
+          "fields": [
+            {
+              "id": "utilization_pct",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "utilization",
+                  "function": "nvmlDeviceGetUtilizationRates",
+                  "member": "gpu"
+                }
+              },
+              "unit": "%"
+            },
+            {
+              "id": "vram_used_mib",
+              "datatype": "number",
+              "pointer": {
+                "scale": 9.5367431640625e-07,
+                "operation": {
+                  "kind": "memory_info",
+                  "member": "used",
+                  "native_function": "nvmlDeviceGetMemoryInfo_v2",
+                  "fallback_function": "nvmlDeviceGetMemoryInfo"
+                }
+              },
+              "unit": "MiB"
+            },
+            {
+              "id": "vram_reserved_mib",
+              "datatype": "number",
+              "pointer": {
+                "scale": 9.5367431640625e-07,
+                "operation": {
+                  "kind": "memory_info",
+                  "member": "reserved",
+                  "native_function": "nvmlDeviceGetMemoryInfo_v2",
+                  "fallback_function": "nvmlDeviceGetMemoryInfo"
+                }
+              },
+              "unit": "MiB"
+            },
+            {
+              "id": "vram_free_mib",
+              "datatype": "number",
+              "pointer": {
+                "scale": 9.5367431640625e-07,
+                "operation": {
+                  "kind": "memory_info",
+                  "member": "free",
+                  "native_function": "nvmlDeviceGetMemoryInfo_v2",
+                  "fallback_function": "nvmlDeviceGetMemoryInfo"
+                }
+              },
+              "unit": "MiB"
+            },
+            {
+              "id": "memory_utilization_pct",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "utilization",
+                  "function": "nvmlDeviceGetUtilizationRates",
+                  "member": "memory"
+                }
+              },
+              "unit": "%"
+            },
+            {
+              "id": "core_clock_mhz",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetClockInfo",
+                  "args": [
+                    {
+                      "constant": "NVML_CLOCK_GRAPHICS"
+                    }
+                  ]
+                }
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "sm_clock_mhz",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetClockInfo",
+                  "args": [
+                    {
+                      "constant": "NVML_CLOCK_SM"
+                    }
+                  ]
+                }
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "memory_clock_mhz",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetClockInfo",
+                  "args": [
+                    {
+                      "constant": "NVML_CLOCK_MEM"
+                    }
+                  ]
+                }
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "video_clock_mhz",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetClockInfo",
+                  "args": [
+                    {
+                      "constant": "NVML_CLOCK_VIDEO"
+                    }
+                  ]
+                }
+              },
+              "unit": "MHz"
+            },
+            {
+              "id": "power_w",
+              "datatype": "number",
+              "pointer": {
+                "scale": 0.001,
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetPowerUsage"
+                }
+              },
+              "unit": "W"
+            },
+            {
+              "id": "performance_state",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "device_call",
+                  "function": "nvmlDeviceGetPerformanceState"
+                }
+              },
+              "unit": "1"
+            },
+            {
+              "id": "encoder_utilization_pct",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "encoder_decoder_utilization",
+                  "engine": "Encoder",
+                  "function": "nvmlDeviceGetEncoderUtilization",
+                  "native_function": "nvmlDeviceGetEncoderUtilization"
+                }
+              },
+              "unit": "%"
+            },
+            {
+              "id": "decoder_utilization_pct",
+              "datatype": "integer",
+              "pointer": {
+                "operation": {
+                  "kind": "encoder_decoder_utilization",
+                  "engine": "Decoder",
+                  "function": "nvmlDeviceGetDecoderUtilization",
+                  "native_function": "nvmlDeviceGetDecoderUtilization"
+                }
+              },
+              "unit": "%"
+            },
+            {
+              "id": "throttle_reasons",
+              "datatype": "json",
+              "pointer": {
+                "operation": {
+                  "kind": "throttle_reasons",
+                  "function": "nvmlDeviceGetCurrentClocksEventReasons",
+                  "reasons": [
+                    {
+                      "constant": "nvmlClocksEventReasonGpuIdle",
+                      "label": "GPU Idle"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonApplicationsClocksSetting",
+                      "label": "Applications Clocks Setting"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonSwPowerCap",
+                      "label": "SW Power Cap"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonHwSlowdown",
+                      "label": "HW Slowdown"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonSyncBoost",
+                      "label": "Sync Boost"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonSwThermalSlowdown",
+                      "label": "SW Thermal Slowdown"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonHwThermalSlowdown",
+                      "label": "HW Thermal Slowdown"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonHwPowerBrakeSlowdown",
+                      "label": "HW Power Brake Slowdown"
+                    },
+                    {
+                      "constant": "nvmlClocksEventReasonDisplayClockSetting",
+                      "label": "Display Clock Setting"
+                    },
+                    {
+                      "constant": "nvmlClocksThrottleReasonBoardLimit",
+                      "label": "TBP Limit"
+                    },
+                    {
+                      "constant": "nvmlClocksThrottleReasonReliability",
+                      "label": "VCore/Freq Limit"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "nvapi": {
+      "enabled": true,
+      "reader": "nvapi",
+      "mode": "single",
+      "locator": {
+        "gpu_index": 0,
+        "nvapi_index": 0
+      },
+      "settings": {
+        "request": {
+          "thermal": {
+            "v2": {
+              "api_version": 2,
+              "buffer_size": 168,
+              "version": 131240,
+              "mask": 255,
+              "values_offset": 40,
+              "sensor_count": 32
+            },
+            "v1": {
+              "api_version": 1,
+              "buffer_size": 60,
+              "version": 65596,
+              "mask": 7,
+              "values_offset": 40,
+              "sensor_count": 3
+            },
+            "temperature": {
+              "divisor": 256,
+              "valid_range": [
+                0,
+                150
+              ],
+              "precision": 1
+            }
+          },
+          "voltage": {
+            "buffer_size": 76,
+            "version": 65612,
+            "value_offset": 40,
+            "divisor": 1000000,
+            "valid_range": [
+              0.1,
+              2.5
+            ],
+            "precision": 3
+          },
+          "entrypoints": {
+            "initialize": 22079528,
+            "enumerate_gpus": 3853292063,
+            "thermal_sensors": 1711159981,
+            "voltage_rails": 1180670927
+          }
+        }
+      },
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 2000,
+          "timeout_ms": 2000,
+          "execution": "thread",
+          "priority": 20,
+          "fields": [
+            {
+              "id": "hotspot_temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "path": "thermal.sensors",
+                "index": 1
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "memory_temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "path": "thermal.sensors",
+                "index": 7
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "voltage_v",
+              "datatype": "number",
+              "pointer": {
+                "path": "voltage.core"
+              },
+              "unit": "V"
+            },
+            {
+              "id": "sensor_status.nvapi_available",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "availability.api"
+              }
+            },
+            {
+              "id": "sensor_status.thermal_available",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "availability.thermal"
+              }
+            },
+            {
+              "id": "sensor_status.voltage_available",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "availability.voltage"
+              }
+            },
+            {
+              "id": "sensor_status.core_temperature_available",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "availability.thermal_sensors",
+                "index": 0
+              }
+            },
+            {
+              "id": "temperature_c",
+              "datatype": "number",
+              "pointer": {
+                "path": "thermal.sensors",
+                "index": 0
+              },
+              "unit": "°C"
+            },
+            {
+              "id": "sensor_status.hotspot_temperature_available",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "availability.thermal_sensors",
+                "index": 1
+              }
+            },
+            {
+              "id": "sensor_status.memory_temperature_available",
+              "datatype": "boolean",
+              "pointer": {
+                "path": "availability.memory_temperature"
+              }
+            },
+            {
+              "id": "sensor_status.error",
+              "datatype": "text",
+              "pointer": {
+                "path": "errors.initialization"
+              }
+            },
+            {
+              "id": "sensor_status.thermal_error",
+              "datatype": "text",
+              "pointer": {
+                "path": "thermal.error"
+              }
+            },
+            {
+              "id": "sensor_status.voltage_error",
+              "datatype": "text",
+              "pointer": {
+                "path": "voltage.error"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "pci_sysfs": {
+      "enabled": true,
+      "reader": "pci_sysfs",
+      "mode": "single",
+      "locator": {
+        "gpu_index": 0,
+        "pci_bus_id": "0000:01:00.0"
+      },
+      "settings": {},
+      "tiers": {
+        "realtime": {
+          "enabled": true,
+          "interval_ms": 3600000,
+          "timeout_ms": 1500,
+          "execution": "thread",
+          "priority": 80,
+          "fields": [
+            {
+              "id": "pcie.bus_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "$bus_id"
+              }
+            },
+            {
+              "id": "pcie.vendor_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "vendor"
+              }
+            },
+            {
+              "id": "pcie.device_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "device"
+              }
+            },
+            {
+              "id": "pcie.subsystem_vendor_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "subsystem_vendor"
+              }
+            },
+            {
+              "id": "pcie.subsystem_device_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "subsystem_device"
+              }
+            },
+            {
+              "id": "pcie.class",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "class"
+              }
+            },
+            {
+              "id": "pcie.revision",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "revision"
+              }
+            },
+            {
+              "id": "pcie.max_link_speed",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "max_link_speed"
+              }
+            },
+            {
+              "id": "pcie.max_link_width",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "max_link_width"
+              }
+            },
+            {
+              "id": "pcie.kernel_driver",
+              "datatype": "text",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "$driver"
+              }
+            },
+            {
+              "id": "pcie.numa_node",
+              "datatype": "integer",
+              "pointer": {
+                "scope": "endpoint",
+                "path": "numa_node"
+              },
+              "unit": "1"
+            },
+            {
+              "id": "pcie.upstream_bridge.bus_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "$bus_id"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.vendor_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "vendor"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.device_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "device"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.subsystem_vendor_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "subsystem_vendor"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.subsystem_device_id",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "subsystem_device"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.class",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "class"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.revision",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "revision"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.max_link_speed",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "max_link_speed"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.max_link_width",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "max_link_width"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.kernel_driver",
+              "datatype": "text",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "$driver"
+              }
+            },
+            {
+              "id": "pcie.upstream_bridge.numa_node",
+              "datatype": "integer",
+              "pointer": {
+                "scope": "upstream_bridge",
+                "path": "numa_node"
+              },
+              "unit": "1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
