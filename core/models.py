@@ -15,7 +15,8 @@ class Metric:
         # Populated only while diagnostics are explicitly enabled.
         duration = capture_metric_duration()
         if duration is not None:
-            object.__setattr__(self, "duration_ms", duration)
+            accumulated = duration + (self.duration_ms or 0.0)
+            object.__setattr__(self, "duration_ms", round(accumulated, 3))
 
 
 @dataclass(frozen=True)

@@ -8,6 +8,16 @@
       "mode": "tiered",
       "locator": {},
       "settings": {
+        "command_dependencies": [
+          {
+            "match": {"property": "version"},
+            "command_ref": {
+              "collection": "tools",
+              "match": {"id": "{instance}"},
+              "command_field": "command_id"
+            }
+          }
+        ],
         "tools": [
           {
             "id": "clang",

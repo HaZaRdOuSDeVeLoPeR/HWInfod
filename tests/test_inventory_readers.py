@@ -88,6 +88,93 @@ class InventoryReaderTests(unittest.TestCase):
         self.assertEqual(result["custom_device.reported_version"].value, "example-tool 1.2")
         collect.assert_called_once_with(tool, command_result)
 
+    def test_configured_command_duration_is_attributed_once_to_declaring_metrics(self):
+        fields = (
+            {"id": "first", "datatype": "integer", "pointer": {"commands": ["shared", "first_only"]}},
+            {"id": "second", "datatype": "integer", "pointer": {"commands": ["shared"]}},
+        )
+        job = make_job(device="test_device", source="test", reader="timed_test_reader", fields=fields)
+        reader = lambda *_args: {"first": Metric(1), "second": Metric(2)}
+        settings = {
+            "_diagnostics_enabled": True,
+            "_command_results": {
+                "shared": {"duration_ms": 12.5},
+                "first_only": {"duration_ms": 3.25},
+            },
+        }
+        with patch("core.source_dispatch.get_source_reader", return_value=reader):
+            result: Any = collect_source(job, settings)
+
+        self.assertAlmostEqual(result["test_device.first"].duration_ms, 15.75, delta=0.05)
+        self.assertLess(result["test_device.second"].duration_ms, 1.0)
+
+    def test_command_dependency_selectors_match_configured_pointer_metadata(self):
+        fields = ({"id": "video_vaapi", "datatype": "boolean", "pointer": {
+            "operation": "probe", "select": "vaapi"
+        }},)
+        job = make_job(device="test_device", source="test", reader="timed_test_reader", fields=fields)
+        reader = lambda *_args: {"video_vaapi": Metric(True)}
+        settings = {
+            "_diagnostics_enabled": True,
+            "command_dependencies": [{
+                "match": {"select": "vaapi"}, "commands": ["vainfo"]
+            }],
+            "_command_results": {"vainfo": {"duration_ms": 18.0}},
+        }
+        with patch("core.source_dispatch.get_source_reader", return_value=reader):
+            result: Any = collect_source(job, settings)
+            untimed = collect_source(job, {**settings, "_diagnostics_enabled": False})
+        self.assertAlmostEqual(result["test_device.video_vaapi"].duration_ms, 18.0, delta=0.05)
+        self.assertIsNone(untimed["test_device.video_vaapi"].duration_ms)
+
+    def test_dynamic_command_reference_resolves_per_metric_instance(self):
+        fields = ({"id": "*.version", "datatype": "text", "pointer": {"property": "version"}},)
+        job = make_job(device="development", source="inventory", reader="timed_test_reader", fields=fields)
+        reader = lambda *_args: {
+            "clang.version": Metric("clang 1.0"),
+            "gcc.version": Metric("gcc 2.0"),
+            "vscode.version": Metric("VS Code"),
+        }
+        settings = {
+            "_diagnostics_enabled": True,
+            "tools": [
+                {"id": "clang", "command_id": "clang_version"},
+                {"id": "gcc", "command_id": "gcc_version"},
+                {"id": "vscode", "version_source": "pacman_local_db"},
+            ],
+            "command_dependencies": [{
+                "match": {"property": "version"},
+                "command_ref": {
+                    "collection": "tools", "match": {"id": "{instance}"},
+                    "command_field": "command_id",
+                },
+            }],
+            "_command_results": {
+                "clang_version": {"duration_ms": 12.0},
+                "gcc_version": {"duration_ms": 24.0},
+            },
+        }
+        with patch("core.source_dispatch.get_source_reader", return_value=reader):
+            result: Any = collect_source(job, settings)
+
+        self.assertGreaterEqual(result["development.clang.version"].duration_ms, 12.0)
+        self.assertGreaterEqual(result["development.gcc.version"].duration_ms, 24.0)
+        self.assertLess(result["development.vscode.version"].duration_ms, 1.0)
+
+    def test_expanded_command_duration_sums_instance_execution_time(self):
+        fields = ({"id": "interfaces", "datatype": "integer", "pointer": {"commands": ["probe"]}},)
+        job = make_job(device="test_device", source="test", reader="timed_test_reader", fields=fields)
+        reader = lambda *_args: {"interfaces": Metric(2)}
+        settings = {
+            "_diagnostics_enabled": True,
+            "_command_results": {"probe": {"per_instance": {
+                "a": {"duration_ms": 4.0}, "b": {"duration_ms": 6.5},
+            }, "duration_ms": 10.5}},
+        }
+        with patch("core.source_dispatch.get_source_reader", return_value=reader):
+            result: Any = collect_source(job, settings)
+        self.assertAlmostEqual(result["test_device.interfaces"].duration_ms, 10.5, delta=0.05)
+
     def test_generic_metric_timing_is_attached_only_when_diagnostics_are_enabled(self):
         import time
         from unittest.mock import patch

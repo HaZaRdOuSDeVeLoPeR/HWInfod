@@ -69,6 +69,7 @@ A source can therefore publish different configured fields at different cadences
 | `core.diagnostics` | Optionally records scheduler job outcomes separately from telemetry caches. |
 
 The central execution manager owns configured command execution. Commands are represented as an executable plus an argument vector; they are not evaluated by a shell. It applies timeouts, captures output, and can expand a configured command over a safe sysfs/procfs glob. Readers consume the captured command results where configured; collectors do not launch subprocesses directly.
+A source may declare `settings.command_dependencies` selectors that match field-pointer properties to command IDs. Dependencies can list fixed `commands`, or use `command_ref` to resolve a command ID from a configured collection using the dynamic field instance (for example, a tool-specific version field). This connects captured command execution time to the metrics that consume those results without embedding command names or timing logic in readers. Shared commands are attributed once to the first matching metric.
 
 ### 2.3 Process isolation
 
@@ -225,7 +226,7 @@ The cache manager writes a temporary file in the cache directory, flushes it, ap
 
 ### 5.5 Optional post-processing
 
-When `post_processing.diagnostics` is true, `diagnostics.json` stores per-metric run, error, and timeout counts plus minimum, maximum, and average metric-emission durations. The most recent error is retained for diagnosis. Diagnostics are separate from device caches. When disabled, the diagnostics manager is not created and no diagnostics file is written.
+When `post_processing.diagnostics` is true, `diagnostics.json` stores per-metric run, error, and timeout counts plus minimum, maximum, and average collection durations. Durations include reader-side acquisition and configured external command execution where the field declares a command dependency. When a command is shared by multiple fields, its duration is attributed once to the first matching metric to avoid double-counting. The most recent error is retained for diagnosis. Diagnostics are separate from device caches. When disabled, command timing is not propagated into metrics, the diagnostics manager is not created, and no diagnostics file is written.
 
 When `post_processing.statistics` is true, numeric cache records gain `count`, `average`, `min`, and `max` fields. These are maintained incrementally and survive service restarts. Boolean, text, JSON, null, and non-finite values are excluded. The feature is independent of diagnostics.
 

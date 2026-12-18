@@ -503,6 +503,10 @@
             }
           ],
           "settings": {
+            "command_dependencies": [
+              {"match": {"provider": "packages", "key": "foreign"}, "commands": ["pacman_foreign"]},
+              {"match": {"provider": "packages", "key": "orphans"}, "commands": ["pacman_orphans"]}
+            ],
             "commands": [
               {
                 "id": "pacman_foreign",
@@ -1774,6 +1778,10 @@
             }
           ],
           "settings": {
+            "command_dependencies": [
+              {"match": {"provider": "systemd"}, "commands": ["systemd_state", "systemd_units"]},
+              {"match": {"provider": "ras", "key": "rasdaemon_state"}, "commands": ["rasdaemon_state"]}
+            ],
             "commands": [
               {
                 "id": "systemd_state",

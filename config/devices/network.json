@@ -8,6 +8,9 @@
       "mode": "single",
       "locator": {},
       "settings": {
+        "command_dependencies": [
+          {"match": {"operation": "interfaces"}, "commands": ["lspci"]}
+        ],
         "commands": [
           {
             "id": "lspci",
@@ -90,6 +93,9 @@
       "mode": "single",
       "locator": {},
       "settings": {
+        "command_dependencies": [
+          {"match": {"operation": "addressing"}, "commands": ["ip_address", "ip_default4", "ip_default6"]}
+        ],
         "commands": [
           {
             "id": "ip_address", 
@@ -140,6 +146,9 @@
       "mode": "single",
       "locator": {},
       "settings": {
+        "command_dependencies": [
+          {"match": {"operation": "wireless"}, "commands": ["iw_devices", "iw_link", "iw_info", "iw_station_dump"]}
+        ],
         "commands": [
           {"id": "iw_devices", "executable": "iw", "args": ["dev"], "timeout_ms": 1500},
           {
@@ -206,6 +215,10 @@
       "mode": "single",
       "locator": {},
       "settings": {
+        "command_dependencies": [
+          {"match": {"command": "public_ipv4"}, "commands": ["public_ipv4"]},
+          {"match": {"command": "public_ipv6"}, "commands": ["public_ipv6"]}
+        ],
         "commands": [
           {
             "id": "public_ipv4", 

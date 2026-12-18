@@ -143,12 +143,17 @@ class ExecutionManager:
                     continue
                 expanded_args = [arg.replace("{instance}", instance) for arg in args]
                 instances[instance] = execute(executable, expanded_args, command_timeout)
-            results[command_id] = {
+            expanded_result = {
                 "available": shutil.which(executable) is not None,
                 "per_instance": instances,
                 "returncode": 0 if instances and all(item.get("returncode") == 0 for item in instances.values()) else None,
                 "timed_out": any(item.get("timed_out") for item in instances.values()),
             }
+            if settings.get("_diagnostics_enabled") is True:
+                expanded_result["duration_ms"] = round(
+                    sum(item.get("duration_ms", 0.0) for item in instances.values()), 3
+                )
+            results[command_id] = expanded_result
         prepared["_command_results"] = results
         return prepared
 

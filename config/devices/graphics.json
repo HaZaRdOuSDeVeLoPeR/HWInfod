@@ -8,6 +8,10 @@
       "mode": "tiered",
       "locator": {},
       "settings": {
+        "command_dependencies": [
+          {"match": {"select": "vaapi"}, "commands": ["vaapi"]},
+          {"match": {"select": "ffmpeg"}, "commands": ["ffmpeg_encoders", "ffmpeg_decoders"]}
+        ],
         "timeout_ms": 12000,
         "gpu_index": 0,
         "vaapi_device": "/dev/dri/renderD128",

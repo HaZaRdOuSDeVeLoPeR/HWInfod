@@ -132,6 +132,82 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ConfigurationError, "numeric fields must declare a unit"):
                 load_configuration(root)
 
+    def test_rejects_command_dependency_for_unknown_command_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = {"probe": {
+                "enabled": True, "reader": "nvml", "mode": "single", "locator": {},
+                "settings": {"commands": [{"id": "known", "executable": "true"}],
+                             "command_dependencies": [{"match": {"operation": "probe"},
+                                                        "commands": ["missing"]}]},
+                "tiers": {"realtime": {"interval_ms": 1000, "fields": [
+                    field("sample", "boolean", {"operation": "probe"})
+                ]}}
+            }}
+            make_config(root, sources=source)
+            with self.assertRaisesRegex(ConfigurationError, "reference unique configured command ids"):
+                load_configuration(root)
+
+    def test_accepts_dynamic_command_reference_for_wildcard_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = {"inventory": {
+                "enabled": True, "reader": "development_inventory", "mode": "tiered",
+                "locator": {},
+                "settings": {
+                    "tools": [
+                        {"id": "clang", "command_id": "clang_version"},
+                        {"id": "vscode", "version_source": "pacman_local_db"},
+                    ],
+                    "commands": [{"id": "clang_version", "executable": "clang", "args": ["--version"]}],
+                    "command_dependencies": [{
+                        "match": {"property": "version"},
+                        "command_ref": {
+                            "collection": "tools", "match": {"id": "{instance}"},
+                            "command_field": "command_id",
+                        },
+                    }],
+                },
+                "tiers": {
+                    "static": {"enabled": True, "interval_ms": 3600000, "timeout_ms": 1000,
+                               "fields": [field("*.version", "text", {"property": "version"})]},
+                    "dynamic": {"enabled": False, "interval_ms": 5000, "fields": []},
+                    "realtime": {"enabled": False, "interval_ms": 1000, "fields": []},
+                },
+            }}
+            make_config(root, sources=source)
+            _, jobs = load_configuration(root)
+            self.assertEqual(len(jobs), 1)
+            self.assertEqual(jobs[0].settings["command_dependencies"][0]["command_ref"]["collection"], "tools")
+
+    def test_rejects_dynamic_command_reference_to_unknown_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = {"inventory": {
+                "enabled": True, "reader": "development_inventory", "mode": "tiered",
+                "locator": {},
+                "settings": {
+                    "tools": [{"id": "clang", "command_id": "missing"}],
+                    "commands": [{"id": "known", "executable": "clang"}],
+                    "command_dependencies": [{
+                        "match": {"property": "version"},
+                        "command_ref": {
+                            "collection": "tools", "match": {"id": "{instance}"},
+                            "command_field": "command_id",
+                        },
+                    }],
+                },
+                "tiers": {
+                    "static": {"enabled": True, "interval_ms": 3600000, "timeout_ms": 1000,
+                               "fields": [field("*.version", "text", {"property": "version"})]},
+                    "dynamic": {"enabled": False, "interval_ms": 5000, "fields": []},
+                    "realtime": {"enabled": False, "interval_ms": 1000, "fields": []},
+                },
+            }}
+            make_config(root, sources=source)
+            with self.assertRaisesRegex(ConfigurationError, "unknown command id"):
+                load_configuration(root)
+
     def test_post_processing_diagnostics_must_be_boolean(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

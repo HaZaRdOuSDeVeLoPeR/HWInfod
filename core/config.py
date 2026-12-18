@@ -93,6 +93,16 @@ def _validate_field(field: Any, where: str) -> dict[str, Any]:
     pointer = field.get("pointer")
     if not isinstance(pointer, dict):
         raise ConfigurationError(f"{where}.{field_id}.pointer must be an object")
+    command_dependencies = pointer.get("commands")
+    if command_dependencies is not None and (
+        not isinstance(command_dependencies, list)
+        or any(not isinstance(command_id, str) or not IDENTIFIER.fullmatch(command_id)
+               for command_id in command_dependencies)
+        or len(command_dependencies) != len(set(command_dependencies))
+    ):
+        raise ConfigurationError(
+            f"{where}.{field_id}.pointer.commands must be an array of unique command identifiers"
+        )
     unit = field.get("unit")
     if datatype in ("text", "boolean", "json") and unit is not None:
         raise ConfigurationError(f"{where}.{field_id}: non-numeric fields cannot declare units")
@@ -215,6 +225,109 @@ def load_configuration(config_dir: Path) -> tuple[dict[str, Any], list[SourceJob
                 validated_fields = tuple(_validate_field(field, job_id) for field in fields)
                 merged_settings = _merge_settings(source_settings, tier_settings)
                 _validate_commands(merged_settings, job_id)
+                command_ids = {item["id"] for item in merged_settings.get("commands", [])}
+                for field in validated_fields:
+                    field_commands = field["pointer"].get("commands", [])
+                    if any(command_id not in command_ids for command_id in field_commands):
+                        raise ConfigurationError(
+                            f"{job_id}.{field['id']}.pointer.commands references an unknown command id"
+                        )
+                dependencies = merged_settings.get("command_dependencies", [])
+                if not isinstance(dependencies, list):
+                    raise ConfigurationError(f"{job_id}.settings.command_dependencies must be an array")
+                for index, dependency in enumerate(dependencies):
+                    where = f"{job_id}.settings.command_dependencies[{index}]"
+                    if not isinstance(dependency, dict):
+                        raise ConfigurationError(f"{where} must be an object")
+                    selector = dependency.get("match")
+                    command_list = dependency.get("commands")
+                    command_ref = dependency.get("command_ref")
+                    if (not isinstance(selector, dict) or not selector
+                            or any(not isinstance(key, str) or not isinstance(value, str)
+                                   for key, value in selector.items())):
+                        raise ConfigurationError(f"{where}.match must be a non-empty string selector object")
+                    if (command_list is None) == (command_ref is None):
+                        raise ConfigurationError(
+                            f"{where} must define exactly one of commands or command_ref"
+                        )
+                    if command_list is not None:
+                        if (not isinstance(command_list, list) or not command_list
+                                or any(not isinstance(command_id, str) or command_id not in command_ids
+                                       for command_id in command_list)
+                                or len(command_list) != len(set(command_list))):
+                            raise ConfigurationError(
+                                f"{where}.commands must reference unique configured command ids"
+                            )
+                    else:
+                        if not isinstance(command_ref, dict):
+                            raise ConfigurationError(f"{where}.command_ref must be an object")
+                        collection_name = command_ref.get("collection")
+                        reference_match = command_ref.get("match")
+                        command_field = command_ref.get("command_field")
+                        collection = merged_settings.get(collection_name) if isinstance(collection_name, str) else None
+                        if (not isinstance(collection_name, str) or not collection_name
+                                or not isinstance(collection, list)):
+                            raise ConfigurationError(
+                                f"{where}.command_ref.collection must name a configured array"
+                            )
+                        if (not isinstance(reference_match, dict) or not reference_match
+                                or any(not isinstance(key, str) or not isinstance(value, str)
+                                       for key, value in reference_match.items())):
+                            raise ConfigurationError(
+                                f"{where}.command_ref.match must be a non-empty string selector object"
+                            )
+                        if not isinstance(command_field, str) or not command_field:
+                            raise ConfigurationError(
+                                f"{where}.command_ref.command_field must be a non-empty string"
+                            )
+                        instance_tokens = sum(value.count("{instance}") for value in reference_match.values())
+                        matching_wildcard_fields = [
+                            field for field in validated_fields
+                            if field["id"].count("*") == 1
+                            and all(field["pointer"].get(key) == expected for key, expected in selector.items())
+                        ]
+                        if instance_tokens != 1 or not matching_wildcard_fields:
+                            raise ConfigurationError(
+                                f"{where}.command_ref.match must use {{instance}} exactly once and match a single-wildcard field"
+                            )
+                        if not collection:
+                            raise ConfigurationError(
+                                f"{where}.command_ref.collection must not be empty"
+                            )
+                        matching_entries = []
+                        for entry in collection:
+                            if not isinstance(entry, dict):
+                                raise ConfigurationError(
+                                    f"{where}.command_ref.collection entries must be objects"
+                                )
+                            for key, expected in reference_match.items():
+                                actual = entry.get(key)
+                                if actual is None or (expected == "{instance}" and not isinstance(actual, str)):
+                                    raise ConfigurationError(
+                                        f"{where}.command_ref.match references missing or incompatible collection fields"
+                                    )
+                            if all(
+                                expected == "{instance}" or entry.get(key) == expected
+                                for key, expected in reference_match.items()
+                            ):
+                                matching_entries.append(entry)
+                        if not matching_entries:
+                            raise ConfigurationError(
+                                f"{where}.command_ref.match does not match any collection entries"
+                            )
+                        for entry in matching_entries:
+                            command_id = entry.get(command_field)
+                            if command_id is not None and (
+                                not isinstance(command_id, str) or command_id not in command_ids
+                            ):
+                                raise ConfigurationError(
+                                    f"{where}.command_ref references an unknown command id"
+                                )
+                    if not any(
+                        all(field["pointer"].get(key) == expected for key, expected in selector.items())
+                        for field in validated_fields
+                    ):
+                        raise ConfigurationError(f"{where}.match does not match any configured field pointer")
                 key = (device, source_id, tier_name)
                 if key in seen_jobs:
                     raise ConfigurationError(f"duplicate source tier job: {job_id}")
