@@ -195,7 +195,7 @@ class ExecutionManager:
             raise RuntimeError((stderr or stdout or f"exit status {process.returncode}").strip()[-4000:])
         decoded = json.loads(stdout)
         return {
-            name: Metric(item["value"], item.get("unit", ""), item.get("source", ""))
+            name: Metric(item["value"], item.get("unit", ""), item.get("source", ""), item.get("duration_ms"))
             for name, item in decoded.items()
         }
 

@@ -132,14 +132,14 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ConfigurationError, "numeric fields must declare a unit"):
                 load_configuration(root)
 
-    def test_diagnostics_enabled_must_be_boolean(self):
+    def test_post_processing_diagnostics_must_be_boolean(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             make_config(root)
             config = json.loads((root / "scheduler.json").read_text())
-            config["diagnostics"] = {"enabled": "yes"}
+            config["post_processing"] = {"diagnostics": "yes"}
             (root / "scheduler.json").write_text(json.dumps(config))
-            with self.assertRaisesRegex(ConfigurationError, "diagnostics.enabled"):
+            with self.assertRaisesRegex(ConfigurationError, "post_processing.diagnostics"):
                 load_configuration(root)
 
 

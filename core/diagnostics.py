@@ -6,52 +6,50 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 
 class DiagnosticsManager:
-    """Optional scheduler diagnostics, stored separately from device caches."""
+    """Optional per-metric collection diagnostics, stored separately from caches."""
 
     def __init__(self, directory: Path):
         self.path = directory / "diagnostics.json"
         self._lock = threading.Lock()
-        self._document: dict[str, Any] = {
-            "schema_version": 1,
-            "updated_at": None,
-            "jobs": {},
-        }
+        self._document: dict[str, Any] = {"schema_version": 2, "updated_at": None, "metrics": {}}
 
-    def record(self, device: str, job: str, status: str, *, duration_ms: float | None = None,
-               error: str | None = None, **details: Any) -> None:
+    def _update(self, metric: str, status: str, duration_ms: float | None, error: str | None) -> None:
+        record = self._document["metrics"].setdefault(metric, {
+            "runs_total": 0, "errors_total": 0, "timeouts_total": 0,
+            "min_duration_ms": None, "max_duration_ms": None,
+            "average_duration_ms": None,
+        })
+        if status in ("success", "error", "timeout"):
+            record["runs_total"] += 1
+        if status in ("error", "timeout"):
+            record["errors_total"] += 1
+        if status == "timeout":
+            record["timeouts_total"] += 1
+        if duration_ms is not None:
+            samples = record["runs_total"] - record["errors_total"]
+            samples = max(1, samples)
+            record["min_duration_ms"] = duration_ms if record["min_duration_ms"] is None else min(record["min_duration_ms"], duration_ms)
+            record["max_duration_ms"] = duration_ms if record["max_duration_ms"] is None else max(record["max_duration_ms"], duration_ms)
+            average = record["average_duration_ms"]
+            record["average_duration_ms"] = duration_ms if average is None else average + (duration_ms - average) / samples
+        if error is not None:
+            record["last_error"] = error
+
+    def record_many(self, entries: Iterable[tuple[str, str, float | None, str | None]]) -> None:
         now = time.time()
-        key = f"{device}.{job}"
         with self._lock:
-            record = self._document["jobs"].setdefault(key, {
-                "runs_total": 0, "success_total": 0, "errors_total": 0,
-                "timeouts_total": 0, "skipped_total": 0,
-            })
-            if status == "success":
-                record["runs_total"] += 1
-                record["success_total"] += 1
-            elif status in ("error", "timeout"):
-                record["runs_total"] += 1
-                record["errors_total"] += 1
-                if status == "timeout":
-                    record["timeouts_total"] += 1
-            elif status.startswith("skipped"):
-                record["skipped_total"] += 1
-            record["last_status"] = status
-            record["last_updated_at"] = now
-            if duration_ms is not None:
-                record["last_duration_ms"] = duration_ms
-            if error is not None:
-                record["last_error"] = error
-            elif status == "success":
-                record.pop("last_error", None)
-            if details:
-                record["last_details"] = details
+            for metric, status, duration_ms, error in entries:
+                self._update(metric, status, duration_ms, error)
             self._document["updated_at"] = now
             self._write()
+
+    def record(self, metric: str, status: str, *, duration_ms: float | None = None,
+               error: str | None = None) -> None:
+        self.record_many(((metric, status, duration_ms, error),))
 
     def _write(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

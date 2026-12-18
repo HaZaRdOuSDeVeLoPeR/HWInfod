@@ -16,7 +16,7 @@ def make_root(root: Path, diagnostics_enabled: bool):
         "schema_version": 2, "enabled_devices": ["gpu"],
         "scheduler": {"max_workers": 1, "max_pending_tasks": 0, "max_subprocesses": 1,
                       "cache_directory": str(root / "run")},
-        "diagnostics": {"enabled": diagnostics_enabled},
+        "post_processing": {"diagnostics": diagnostics_enabled, "statistics": False},
     }))
     (root / "config/devices/gpu.json").write_text(json.dumps({
         "schema_version": 2, "device": "gpu", "sources": {
@@ -45,7 +45,7 @@ class DiagnosticsTests(unittest.TestCase):
             finally:
                 scheduler.executor.shutdown()
 
-    def test_successful_source_job_keeps_profiling_out_of_device_cache(self):
+    def test_successful_source_job_records_metric_diagnostics_outside_device_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             make_root(root, True)
@@ -58,7 +58,8 @@ class DiagnosticsTests(unittest.TestCase):
                     future.result(timeout=5)
                 scheduler._completed()
                 diagnostics = json.loads((root / "run/diagnostics.json").read_text())
-                self.assertEqual(diagnostics["jobs"]["gpu.nvml.realtime"]["success_total"], 1)
+                self.assertEqual(diagnostics["metrics"]["gpu.name"]["runs_total"], 1)
+                self.assertIn("average_duration_ms", diagnostics["metrics"]["gpu.name"])
                 device_cache = json.loads((root / "run/gpu-info.json").read_text())
                 self.assertNotIn("jobs", device_cache)
                 self.assertTrue(all(not record["stale"] for record in device_cache["metrics"].values()))
@@ -84,13 +85,24 @@ class DiagnosticsTests(unittest.TestCase):
             finally:
                 scheduler.executor.shutdown()
 
-    def test_diagnostics_key_uses_device_source_and_tier(self):
+    def test_metric_diagnostics_track_counts_and_duration_aggregates(self):
         with tempfile.TemporaryDirectory() as tmp:
             manager = DiagnosticsManager(Path(tmp))
-            manager.record("gpu", "nvml.realtime", "success", duration_ms=2.5, metrics=12)
+            manager.record("gpu.temperature_c", "success", duration_ms=2.5)
+            manager.record("gpu.temperature_c", "success", duration_ms=4.5)
+            manager.record("gpu.temperature_c", "timeout")
+            manager.record("gpu.temperature_c", "error", error="reader failed")
             data = json.loads((Path(tmp) / "diagnostics.json").read_text())
-            self.assertEqual(data["jobs"]["gpu.nvml.realtime"]["success_total"], 1)
-            self.assertEqual(data["jobs"]["gpu.nvml.realtime"]["last_duration_ms"], 2.5)
+            record = data["metrics"]["gpu.temperature_c"]
+            self.assertEqual(record["runs_total"], 4)
+            self.assertEqual(record["errors_total"], 2)
+            self.assertEqual(record["timeouts_total"], 1)
+            self.assertEqual(record["min_duration_ms"], 2.5)
+            self.assertEqual(record["max_duration_ms"], 4.5)
+            self.assertEqual(record["average_duration_ms"], 3.5)
+            self.assertEqual(record["last_error"], "reader failed")
+            self.assertNotIn("success_total", record)
+            self.assertNotIn("last_duration_ms", record)
 
     def test_previous_cache_schema_is_replaced_on_first_publish(self):
         with tempfile.TemporaryDirectory() as tmp:

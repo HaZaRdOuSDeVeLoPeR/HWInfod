@@ -21,7 +21,7 @@ def main() -> int:
         fields=tuple(request["fields"]),
     )
     result = collect_source(job, request["settings"])
-    payload = {name: {"value": metric.value, "unit": metric.unit, "source": metric.source} for name, metric in result.items()}
+    payload = {name: {"value": metric.value, "unit": metric.unit, "source": metric.source, "duration_ms": metric.duration_ms} for name, metric in result.items()}
     json.dump(payload, sys.stdout, allow_nan=False, separators=(",", ":"))
     return 0
 

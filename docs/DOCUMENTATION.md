@@ -92,7 +92,8 @@ The shipped configuration uses schema version 2 for both the global scheduler fi
 | `scheduler.default_execution` | `thread` or `process`. |
 | `scheduler.execution_overrides` | Optional per-job execution overrides keyed by `device.source.tier`. |
 | `scheduler.cache_directory` | Absolute path for cache and optional diagnostics files. |
-| `diagnostics.enabled` | Enables or disables scheduler diagnostics. Defaults to false when omitted. |
+| `post_processing.diagnostics` | Enables per-metric collection diagnostics. Defaults to false. |
+| `post_processing.statistics` | Adds running numeric statistics to each numeric metric cache record. Defaults to false. |
 
 The shipped cache directory is `/run/HWInfod`. The systemd unit creates this runtime directory and grants the service write access to it.
 
@@ -222,9 +223,11 @@ When the service loads a supported cache left from a previous service lifetime, 
 
 The cache manager writes a temporary file in the cache directory, flushes it, applies the configured file mode, and atomically replaces the destination with `os.replace`. Readers therefore observe either the previous complete JSON document or the next complete document, not a partially written file. The manager can batch multiple device updates during one scheduler cycle to reduce redundant writes.
 
-### 5.5 Optional diagnostics
+### 5.5 Optional post-processing
 
-When `diagnostics.enabled` is true, scheduler diagnostics are written separately to `diagnostics.json` in the cache directory. The document records job outcomes, counts, last status, timestamps, execution duration, and bounded error details. Diagnostics are not mixed into device metric documents. When diagnostics are disabled, the diagnostics manager is not created and no diagnostics file is written.
+When `post_processing.diagnostics` is true, `diagnostics.json` stores per-metric run, error, and timeout counts plus minimum, maximum, and average metric-emission durations. The most recent error is retained for diagnosis. Diagnostics are separate from device caches. When disabled, the diagnostics manager is not created and no diagnostics file is written.
+
+When `post_processing.statistics` is true, numeric cache records gain `count`, `average`, `min`, and `max` fields. These are maintained incrementally and survive service restarts. Boolean, text, JSON, null, and non-finite values are excluded. The feature is independent of diagnostics.
 
 ## 6. Device coverage
 

@@ -108,9 +108,12 @@ def load_configuration(config_dir: Path) -> tuple[dict[str, Any], list[SourceJob
     global_config = _read_object(config_dir / "scheduler.json")
     if global_config.get("schema_version") != 2:
         raise ConfigurationError("scheduler configuration schema_version must be 2")
-    diagnostics = global_config.get("diagnostics", {"enabled": False})
-    if not isinstance(diagnostics, dict) or not isinstance(diagnostics.get("enabled", False), bool):
-        raise ConfigurationError("diagnostics.enabled must be a boolean")
+    post_processing = global_config.get("post_processing", {})
+    if not isinstance(post_processing, dict):
+        raise ConfigurationError("post_processing must be an object")
+    for option in ("diagnostics", "statistics"):
+        if not isinstance(post_processing.get(option, False), bool):
+            raise ConfigurationError(f"post_processing.{option} must be a boolean")
     scheduler = global_config.get("scheduler")
     if not isinstance(scheduler, dict):
         raise ConfigurationError("scheduler must be an object")

@@ -57,7 +57,6 @@
               "pointer": {
                 "operation": "probe",
                 "probe": "vulkan",
-                "timing_key": "vulkan",
                 "source": "vulkan"
               }
             },
@@ -67,7 +66,6 @@
               "pointer": {
                 "operation": "probe",
                 "probe": "opengl",
-                "timing_key": "opengl",
                 "source": "egl+opengl"
               }
             },
@@ -77,7 +75,6 @@
               "pointer": {
                 "operation": "probe",
                 "probe": "opencl",
-                "timing_key": "opencl",
                 "source": "opencl"
               }
             },
@@ -88,13 +85,7 @@
                 "operation": "probe",
                 "probe": "video_capabilities",
                 "select": "vaapi",
-                "timing_key": "video",
-                "source": "vainfo",
-                "timing_commands": [
-                  "vaapi",
-                  "ffmpeg_encoders",
-                  "ffmpeg_decoders"
-                ]
+                "source": "vainfo"
               }
             },
             {
@@ -104,23 +95,7 @@
                 "operation": "probe",
                 "probe": "video_capabilities",
                 "select": "ffmpeg",
-                "timing_key": "video",
-                "source": "ffmpeg",
-                "timing_commands": [
-                  "vaapi",
-                  "ffmpeg_encoders",
-                  "ffmpeg_decoders"
-                ]
-              }
-            },
-            {
-              "id": "collection_timings_ms",
-              "datatype": "json",
-              "pointer": {
-                "operation": "timings",
-                "source": "collector",
-                "total_key": "total_ms",
-                "duration_suffix": "_ms"
+                "source": "ffmpeg"
               }
             }
           ]

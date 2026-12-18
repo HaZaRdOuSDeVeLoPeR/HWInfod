@@ -37,9 +37,10 @@ class Scheduler:
             get_source_reader(job.reader)
         settings = self.global_config["scheduler"]
         cache_directory = Path(settings.get("cache_directory", "/run/HWInfod"))
-        self.cache = CacheManager(cache_directory)
-        diagnostics = self.global_config.get("diagnostics", {"enabled": False})
-        self.diagnostics = DiagnosticsManager(cache_directory) if diagnostics.get("enabled", False) else None
+        post_processing = self.global_config.get("post_processing", {})
+        self.cache = CacheManager(cache_directory, statistics=post_processing.get("statistics", False))
+        diagnostics_enabled = post_processing.get("diagnostics", False)
+        self.diagnostics = DiagnosticsManager(cache_directory) if diagnostics_enabled else None
         if self.diagnostics is None:
             (cache_directory / "diagnostics.json").unlink(missing_ok=True)
         self.executor = ExecutionManager(
@@ -57,12 +58,12 @@ class Scheduler:
         with self.condition:
             self.condition.notify_all()
 
-    @staticmethod
-    def _settings(job: SourceJobSpec) -> dict[str, Any]:
+    def _settings(self, job: SourceJobSpec) -> dict[str, Any]:
         values = dict(job.settings)
         values.setdefault("sys_root", "/sys")
         values.setdefault("proc_root", "/proc")
         values.setdefault("dev_root", "/dev")
+        values["_diagnostics_enabled"] = self.diagnostics is not None
         return values
 
     def _advance_deadline(self, key: tuple[str, str, str], job: SourceJobSpec, now: float) -> None:
@@ -71,12 +72,13 @@ class Scheduler:
         if next_deadline <= now:
             missed = int((now - next_deadline) // interval) + 1
             next_deadline += missed * interval
-            if self.diagnostics is not None:
-                self.diagnostics.record(job.device, job.name, "skipped_deadline", missed_deadlines=missed)
         self.deadlines[key] = next_deadline
 
     def _mark_failure(self, job: SourceJobSpec) -> None:
         self.cache.publish_failure(job.device, job.metric_names)
+
+    def _diagnostic_metric_names(self, job: SourceJobSpec) -> tuple[str, ...]:
+        return self.cache.matching_metric_names(job.device, job.metric_names)
 
     def _completed(self) -> None:
         for key, running in list(self.running.items()):
@@ -102,10 +104,9 @@ class Scheduler:
                 self._mark_failure(job)
                 self.cache.publish(job.device, result)
                 if self.diagnostics is not None:
-                    started = running.started if running.started is not None else running.submitted
-                    self.diagnostics.record(
-                        job.device, job.name, "success",
-                        duration_ms=round((time.monotonic() - started) * 1000, 3), metrics=len(result),
+                    self.diagnostics.record_many(
+                        (name, "success", metric.duration_ms, None)
+                        for name, metric in result.items()
                     )
             except Exception as exc:
                 timed_out = isinstance(exc, TimeoutError)
@@ -113,12 +114,8 @@ class Scheduler:
                 LOG.warning("source job %s %s: %s", job.job_id, status, exc)
                 self._mark_failure(job)
                 if self.diagnostics is not None:
-                    started = running.started if running.started is not None else running.submitted
-                    self.diagnostics.record(
-                        job.device, job.name, status,
-                        duration_ms=round((time.monotonic() - started) * 1000, 3),
-                        error=None if timed_out else str(exc)[:1000],
-                    )
+                    error = None if timed_out else str(exc)[:1000]
+                    self.diagnostics.record_many((name, status, None, error) for name in self._diagnostic_metric_names(job))
 
     def _check_timeouts(self, now: float) -> None:
         for running in self.running.values():
@@ -128,9 +125,8 @@ class Scheduler:
                 running.timed_out = True
                 self._mark_failure(running.spec)
                 if self.diagnostics is not None:
-                    self.diagnostics.record(
-                        running.spec.device, running.spec.name, "timeout",
-                        timeout_ms=running.spec.timeout_ms,
+                    self.diagnostics.record_many(
+                        (name, "timeout", None, None) for name in self._diagnostic_metric_names(running.spec)
                     )
 
     def _schedule_due(self, now: float) -> None:
@@ -143,13 +139,9 @@ class Scheduler:
             key = (job.device, job.source, job.tier)
             if key in self.running:
                 self._advance_deadline(key, job, now)
-                if self.diagnostics is not None:
-                    self.diagnostics.record(job.device, job.name, "skipped_overlap")
                 continue
             if len(self.running) >= self.max_outstanding:
                 self._advance_deadline(key, job, now)
-                if self.diagnostics is not None:
-                    self.diagnostics.record(job.device, job.name, "skipped_capacity")
                 continue
             running = RunningJob(job, None, now)
             try:
@@ -160,7 +152,9 @@ class Scheduler:
             except Exception as exc:
                 self._mark_failure(job)
                 if self.diagnostics is not None:
-                    self.diagnostics.record(job.device, job.name, "error", error=str(exc)[:1000])
+                    self.diagnostics.record_many(
+                        (name, "error", None, str(exc)[:1000]) for name in self._diagnostic_metric_names(job)
+                    )
                 self._advance_deadline(key, job, now)
                 continue
             running.future = future

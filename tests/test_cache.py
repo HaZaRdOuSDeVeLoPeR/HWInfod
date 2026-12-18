@@ -81,6 +81,91 @@ class CacheTests(unittest.TestCase):
             self.assertEqual(set(data["metrics"]), {"gpu.a", "gpu.b"})
             self.assertEqual(list(Path(tmp).glob(".*.tmp")), [])
 
+    def test_numeric_statistics_are_incremental_persistent_and_type_safe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = CacheManager(root, statistics=True)
+            cache.publish("cpu", {
+                "cpu.temperature_c": Metric(45, "°C", "hwmon"),
+                "cpu.name": Metric("Ryzen", "", "sysfs"),
+                "cpu.available": Metric(True, "", "sysfs"),
+            })
+            cache.publish("cpu", {"cpu.temperature_c": Metric(57, "°C", "hwmon")})
+            data = json.loads((root / "cpu-info.json").read_text())
+            record = data["metrics"]["cpu.temperature_c"]
+            self.assertEqual(record["count"], 2)
+            self.assertEqual(record["average"], 51)
+            self.assertEqual(record["min"], 45)
+            self.assertEqual(record["max"], 57)
+            self.assertNotIn("count", data["metrics"]["cpu.name"])
+            self.assertNotIn("average", data["metrics"]["cpu.available"])
+
+            restarted = CacheManager(root, statistics=True)
+            restarted.publish("cpu", {"cpu.temperature_c": Metric(42, "°C", "hwmon")})
+            record = json.loads((root / "cpu-info.json").read_text())["metrics"]["cpu.temperature_c"]
+            self.assertEqual(record["count"], 3)
+            self.assertEqual(record["average"], 48)
+            self.assertEqual(record["min"], 42)
+            self.assertEqual(record["max"], 57)
+
+    def test_numeric_statistics_handle_large_opposite_finite_values(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = CacheManager(Path(tmp), statistics=True)
+            cache.publish("cpu", {"cpu.extreme": Metric(1.7e308)})
+            cache.publish("cpu", {"cpu.extreme": Metric(-1.7e308)})
+            record = json.loads((Path(tmp) / "cpu-info.json").read_text())["metrics"]["cpu.extreme"]
+            self.assertEqual(record["count"], 2)
+            self.assertTrue(-1e292 < record["average"] < 1e292)
+            self.assertEqual(record["min"], -1.7e308)
+            self.assertEqual(record["max"], 1.7e308)
+
+    def test_publish_failure_ignores_malformed_cached_metric_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "gpu-info.json").write_text(json.dumps({
+                "schema_version": 3,
+                "device": "gpu",
+                "updated_at": 1.0,
+                "metrics": {"gpu.broken": None},
+            }))
+            cache = CacheManager(root)
+            cache.publish_failure("gpu", ("gpu.broken",))
+            self.assertEqual(cache.matching_metric_names("gpu", ("gpu.broken",)), ("gpu.broken",))
+
+    def test_statistics_disabled_does_not_add_statistical_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = CacheManager(Path(tmp), statistics=False)
+            cache.publish("cpu", {"cpu.temperature_c": Metric(45, "°C", "hwmon")})
+            record = json.loads((Path(tmp) / "cpu-info.json").read_text())["metrics"]["cpu.temperature_c"]
+            self.assertFalse({"count", "average", "min", "max"} & record.keys())
+
+    def test_disabled_statistics_does_not_scan_and_strip_untouched_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = CacheManager(root, statistics=True)
+            cache.publish("cpu", {
+                "cpu.temperature_c": Metric(45, "°C", "hwmon"),
+                "cpu.voltage_v": Metric(1.1, "V", "hwmon"),
+            })
+
+            disabled = CacheManager(root, statistics=False)
+            disabled.publish("cpu", {"cpu.temperature_c": Metric(46, "°C", "hwmon")})
+            records = json.loads((root / "cpu-info.json").read_text())["metrics"]
+            self.assertNotIn("count", records["cpu.temperature_c"])
+            # Untouched historical records are retained without a statistics cleanup pass.
+            self.assertEqual(records["cpu.voltage_v"]["count"], 1)
+            self.assertTrue(records["cpu.voltage_v"]["stale"])
+
+    def test_disabling_statistics_removes_previous_statistical_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            enabled = CacheManager(root, statistics=True)
+            enabled.publish("cpu", {"cpu.temperature_c": Metric(45, "°C", "hwmon")})
+            disabled = CacheManager(root, statistics=False)
+            disabled.publish("cpu", {"cpu.temperature_c": Metric(46, "°C", "hwmon")})
+            record = json.loads((root / "cpu-info.json").read_text())["metrics"]["cpu.temperature_c"]
+            self.assertFalse({"count", "average", "min", "max"} & record.keys())
+
 
 if __name__ == "__main__":
     unittest.main()

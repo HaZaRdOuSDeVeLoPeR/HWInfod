@@ -29,7 +29,7 @@ def make_scheduler_root(root: Path, *, diagnostics=False, reader="nvml", fields=
         "schema_version": 2, "enabled_devices": ["gpu"],
         "scheduler": {"max_workers": 1, "max_pending_tasks": 1, "max_subprocesses": 1,
                       "cache_directory": str(root / "run")},
-        "diagnostics": {"enabled": diagnostics},
+        "post_processing": {"diagnostics": diagnostics, "statistics": False},
     }))
     if fields is None:
         fields = [{"id": "name", "datatype": "text", "pointer": {
@@ -63,8 +63,9 @@ class SchedulerTests(unittest.TestCase):
                     fields=({"id": "pcie.vendor_id", "datatype": "text", "pointer": {
                         "scope": "endpoint", "path": "vendor"}},),
                 )
-                result = manager.submit(job, {"sys_root": str(sys_root)}).result(timeout=5)
+                result = manager.submit(job, {"sys_root": str(sys_root), "_diagnostics_enabled": True}).result(timeout=5)
             self.assertEqual(result["gpu.pcie.vendor_id"].value, "0x10de")
+            self.assertIsNotNone(result["gpu.pcie.vendor_id"].duration_ms)
         finally:
             manager.shutdown()
 

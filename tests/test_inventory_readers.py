@@ -38,9 +38,6 @@ class InventoryReaderTests(unittest.TestCase):
             {"id": "video_ffmpeg", "datatype": "boolean", "pointer": {
                 "operation": "probe", "probe": "video_capabilities", "select": "ffmpeg"
             }},
-            {"id": "probe_timings", "datatype": "json", "pointer": {
-                "operation": "timings", "duration_suffix": "_elapsed_ms", "total_key": "overall_elapsed_ms"
-            }},
         )
         job = make_job(device="test_device", source="test_graphics", reader="graphics_inventory", fields=fields)
         probe_values = {
@@ -54,37 +51,13 @@ class InventoryReaderTests(unittest.TestCase):
 
         self.assertEqual(set(result), {
             "test_device.api_vulkan", "test_device.api_opengl",
-            "test_device.video_vaapi", "test_device.video_ffmpeg", "test_device.probe_timings",
+            "test_device.video_vaapi", "test_device.video_ffmpeg",
         })
         self.assertTrue(result["test_device.api_vulkan"].value["available"])
         self.assertEqual(result["test_device.api_vulkan"].source, "test-vulkan")
         self.assertFalse(result["test_device.video_vaapi"].value)
         self.assertTrue(result["test_device.video_ffmpeg"].value)
-        self.assertIn("overall_elapsed_ms", result["test_device.probe_timings"].value)
         self.assertEqual(probe.call_count, 3)
-
-    def test_graphics_timings_include_scheduler_executed_video_commands(self):
-        from collectors.readers.graphics_inventory import read_graphics_inventory
-        fields = (
-            {"id": "video_inventory", "datatype": "json", "pointer": {
-                "operation": "probe", "probe": "video_capabilities",
-                "timing_commands": ["vaapi_probe", "encoder_probe", "decoder_probe"],
-            }},
-            {"id": "timings", "datatype": "json", "pointer": {
-                "operation": "timings", "duration_suffix": "_duration_ms", "total_key": "total_duration_ms"
-            }},
-        )
-        command_results = {
-            "vaapi_probe": {"duration_ms": 100.0},
-            "encoder_probe": {"duration_ms": 200.0},
-            "decoder_probe": {"duration_ms": 300.0},
-        }
-        with patch("collectors.readers.graphics_inventory.collect_graphics_probe",
-                   return_value={"vaapi": True, "ffmpeg": True}):
-            result = read_graphics_inventory({}, {"_command_results": command_results}, fields)
-        timings: Any = result["timings"].value
-        self.assertGreaterEqual(timings["video_capabilities_duration_ms"], 600.0)
-        self.assertGreaterEqual(timings["total_duration_ms"], 600.0)
 
     def test_development_inventory_uses_only_configured_tools_and_properties(self):
         tool = {"id": "example_tool", "command_id": "example_probe"}
@@ -114,6 +87,33 @@ class InventoryReaderTests(unittest.TestCase):
         })
         self.assertEqual(result["custom_device.reported_version"].value, "example-tool 1.2")
         collect.assert_called_once_with(tool, command_result)
+
+    def test_generic_metric_timing_is_attached_only_when_diagnostics_are_enabled(self):
+        import time
+        from unittest.mock import patch
+        from core.source_dispatch import collect_source
+
+        fields = (
+            {"id": "first", "datatype": "integer", "unit": "1", "pointer": {}},
+            {"id": "second", "datatype": "integer", "unit": "1", "pointer": {}},
+        )
+        job = make_job(device="test_device", source="test", reader="timed_test_reader", fields=fields)
+
+        def reader(_locator, _settings, _fields):
+            first = Metric(1, "1", "test")
+            time.sleep(0.005)
+            second = Metric(2, "1", "test")
+            return {"first": first, "second": second}
+
+        with patch("core.source_dispatch.get_source_reader", return_value=reader):
+            timed = collect_source(job, {"_diagnostics_enabled": True})
+            untimed = collect_source(job, {"_diagnostics_enabled": False})
+        
+        self.assertIsNotNone(timed["test_device.first"].duration_ms)
+        if timed["test_device.second"].duration_ms:
+            self.assertGreaterEqual(timed["test_device.second"].duration_ms, 4.0)
+        self.assertIsNone(untimed["test_device.first"].duration_ms)
+        self.assertIsNone(untimed["test_device.second"].duration_ms)
 
 
 if __name__ == "__main__":

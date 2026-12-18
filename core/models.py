@@ -1,6 +1,7 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
+from .metric_timing import capture_metric_duration
 
 
 @dataclass(frozen=True)
@@ -8,6 +9,13 @@ class Metric:
     value: int | float | str | bool | dict[str, Any] | list[Any] | None
     unit: str = ""
     source: str = ""
+    duration_ms: float | None = field(default=None, compare=False)
+
+    def __post_init__(self) -> None:
+        # Populated only while diagnostics are explicitly enabled.
+        duration = capture_metric_duration()
+        if duration is not None:
+            object.__setattr__(self, "duration_ms", duration)
 
 
 @dataclass(frozen=True)

@@ -18,7 +18,8 @@
     "execution_overrides": {},
     "cache_directory": "/run/HWInfod"
   },
-  "diagnostics": {
-    "enabled": false
+  "post_processing": {
+    "diagnostics": false,
+    "statistics": false
   }
 }
