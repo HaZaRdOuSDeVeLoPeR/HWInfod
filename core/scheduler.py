@@ -1,4 +1,5 @@
 from __future__ import annotations
+import shutil
 import logging
 import signal
 import threading
@@ -57,6 +58,21 @@ class Scheduler:
         self.stop_event.set()
         with self.condition:
             self.condition.notify_all()
+
+    def _cleanup_cache(self) -> None:
+        try:
+            for entry in self.cache.directory.iterdir():
+                try:
+                    if entry.is_dir() and not entry.is_symlink():
+                        shutil.rmtree(entry)
+                    else:
+                        entry.unlink()
+                except OSError:
+                    LOG.exception("failed to remove cache entry: %s", entry)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            LOG.exception("failed to clean cache directory: %s", self.cache.directory)
 
     def _settings(self, job: SourceJobSpec) -> dict[str, Any]:
         values = dict(job.settings)
@@ -168,6 +184,7 @@ class Scheduler:
 
     def run(self) -> None:
         LOG.info("scheduler started: %d enabled source-tier jobs", len(self.jobs))
+        self._cleanup_cache()
         try:
             while not self.stop_event.is_set():
                 with self.cache.batch():
@@ -185,6 +202,7 @@ class Scheduler:
             self.executor.shutdown()
             with self.cache.batch():
                 self._completed()
+            self._cleanup_cache()
             LOG.info("scheduler stopped")
 
 

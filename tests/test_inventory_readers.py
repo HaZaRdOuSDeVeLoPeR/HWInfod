@@ -195,7 +195,7 @@ class InventoryReaderTests(unittest.TestCase):
         with patch("core.source_dispatch.get_source_reader", return_value=reader):
             timed = collect_source(job, {"_diagnostics_enabled": True})
             untimed = collect_source(job, {"_diagnostics_enabled": False})
-        
+
         self.assertIsNotNone(timed["test_device.first"].duration_ms)
         if timed["test_device.second"].duration_ms:
             self.assertGreaterEqual(timed["test_device.second"].duration_ms, 4.0)

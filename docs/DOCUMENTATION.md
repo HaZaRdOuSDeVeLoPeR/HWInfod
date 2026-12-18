@@ -228,7 +228,7 @@ The cache manager writes a temporary file in the cache directory, flushes it, ap
 
 When `post_processing.diagnostics` is true, `diagnostics.json` stores per-metric run, error, and timeout counts plus minimum, maximum, and average collection durations. Durations include reader-side acquisition and configured external command execution where the field declares a command dependency. When a command is shared by multiple fields, its duration is attributed once to the first matching metric to avoid double-counting. The most recent error is retained for diagnosis. Diagnostics are separate from device caches. When disabled, command timing is not propagated into metrics, the diagnostics manager is not created, and no diagnostics file is written.
 
-When `post_processing.statistics` is true, numeric cache records gain `count`, `average`, `min`, and `max` fields. These are maintained incrementally and survive service restarts. Boolean, text, JSON, null, and non-finite values are excluded. The feature is independent of diagnostics.
+When `post_processing.statistics` is true, numeric cache records gain `count`, `average`, `min`, and `max` fields. These are maintained incrementally and don't survive service restarts. Boolean, text, JSON, null, and non-finite values are excluded. The feature is independent of diagnostics.
 
 ## 6. Device coverage
 
